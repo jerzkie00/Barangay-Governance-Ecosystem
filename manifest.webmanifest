@@ -1,0 +1,10 @@
+{
+  "name": "Barangay Mercedes Resident Portal",
+  "short_name": "Brgy Mercedes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#064E3B",
+  "description": "Offline-ready resident services for Barangay Mercedes.",
+  "icons": []
+}

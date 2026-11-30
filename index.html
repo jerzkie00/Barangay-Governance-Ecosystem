@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064E3B">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Barangay Governance Ecosystem - Brgy. Mercedes, Catbalogan City, Samar</title>
+  <meta name="description"
+    content="Integrated Digital Governance Platform for Barangay Mercedes, Catbalogan City, Samar. Developed by Samar State University BSIT Capstone Team Batch 2026.">
+
+
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+
+  <link rel="stylesheet" href="src/styles.css?v=20261129">
+</head>
+
+<body>
+
+  <!-- Full-Page Resident Authentication & Welcome Landing Screen -->
+  <div id="authLandingScreen" class="auth-landing-screen">
+    <div class="auth-landing-container">
+
+      <!-- Top Header for Landing Screen -->
+      <header class="auth-landing-header">
+        <div id="brandLogoBtn" class="brand-logo" title="Barangay Staff Access" style="cursor: pointer;">
+          <div class="seal-avatar">
+            <img src="/assets/mercedes-seal-light.webp" alt="Barangay Mercedes Seal" class="brand-seal" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <span class="seal-icon" style="display: none;">🏛️</span>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">BRGY. MERCEDES RESIDENT PORTAL</div>
+            <div class="brand-subtitle">Catbalogan City, Samar • Digital Public Service System</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Landing Body -->
+      <div class="auth-landing-body-container">
+
+        <!-- ===== VIEW 1: FRONT WELCOME PAGE (DEFAULT INITIAL VIEW) ===== -->
+        <div id="pageFrontWelcome" class="front-welcome-view">
+          
+          <!-- Hero Section -->
+          <div class="front-hero-card">
+            <div class="hero-watermark-bg"></div>
+            
+            <div class="hero-top-row">
+              <div class="hero-badge">
+                <span class="hero-pulse-dot"></span>
+                <i data-lucide="award"></i> Official Digital Portal • Brgy. Mercedes, Catbalogan City, Samar
+              </div>
+            </div>
+            
+            <h1 class="front-hero-title">
+              Barangay Mercedes<br>
+              <span class="hero-title-accent">Governance Ecosystem</span>
+            </h1>
+            
+            <p class="front-hero-description">
+              Welcome to the official public service platform for Barangay Mercedes. Request clearances, track social aid distributions, report community incidents, and engage in local budgeting—fast, transparent, and accessible 24/7.
+            </p>
+
+            <!-- Prominent Call-to-Action Buttons -->
+            <div class="front-hero-actions">
+              <button id="btnFrontRegister" class="btn btn-hero-register" type="button">
+                <i data-lucide="user-plus"></i> Register as Resident
+              </button>
+              <button id="btnFrontLogin" class="btn btn-hero-login" type="button">
+                <i data-lucide="log-in"></i> Existing Resident Sign In
+              </button>
+              <button id="btnFrontStaff" class="btn btn-hero-staff" type="button" title="Staff Console Access">
+                <i data-lucide="shield-check"></i> Staff Console
+              </button>
+            </div>
+
+            <!-- Key Metric Indicators -->
+            <div class="front-hero-metrics">
+              <div class="hero-metric-item">
+                <strong class="hero-metric-val">PUROK 1-8</strong>
+                <span class="hero-metric-lbl">Barangay Coverage</span>
+              </div>
+              <div class="hero-metric-divider"></div>
+              <div class="hero-metric-item">
+                <strong class="hero-metric-val">100% Verified</strong>
+                <span class="hero-metric-lbl">Digital QR Issuance</span>
+              </div>
+              <div class="hero-metric-divider"></div>
+              <div class="hero-metric-item">
+                <strong class="hero-metric-val">24 / 7 Access</strong>
+                <span class="hero-metric-lbl">Citizen Web Portal</span>
+              </div>
+              <div class="hero-metric-divider"></div>
+              <div class="hero-metric-item">
+                <strong class="hero-metric-val">RA 10173</strong>
+                <span class="hero-metric-lbl">Data Privacy Protected</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coverage Strip -->
+          <div class="front-purok-strip">
+            <span class="purok-strip-label"><i data-lucide="map-pin"></i> Serving Puroks:</span>
+            <div class="purok-tags">
+              <span class="purok-pill">Purok 1</span>
+              <span class="purok-pill">Purok 2</span>
+              <span class="purok-pill">Purok 3</span>
+              <span class="purok-pill">Purok 4</span>
+              <span class="purok-pill">Purok 5</span>
+              <span class="purok-pill">Purok 6</span>
+              <span class="purok-pill">Purok 7</span>
+              <span class="purok-pill">Purok 8</span>
+            </div>
+          </div>
+
+          <!-- Section Heading -->
+          <div class="front-section-header">
+            <div class="section-tag"><i data-lucide="sparkles"></i> Comprehensive Public Services</div>
+            <h2 class="section-title">Everything you need from your Barangay, online</h2>
+            <p class="section-subtitle">No long lines, no repeated trips. Experience transparent, secure, and modern local governance.</p>
+          </div>
+
+          <!-- Feature Cards Grid (6 Services) -->
+          <div class="front-features-grid">
+            <div class="front-feature-card">
+              <div class="front-feature-icon-box icon-emerald">
+                <i data-lucide="file-check-2"></i>
+              </div>
+              <div class="front-feature-details">
+                <h3>Online Document Clearances</h3>
+                <p>Request Barangay Clearance, Certificate of Indigency, Residency, and First-Time Jobseeker certification with instant QR verification and real-time step tracking.</p>
+                <div class="feature-card-footer">
+                  <span class="feature-tag">Instant Request</span>
+                  <span class="feature-tag">QR Authenticated</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="front-feature-card">
+              <div class="front-feature-icon-box icon-amber">
+                <i data-lucide="megaphone"></i>
+              </div>
+              <div class="front-feature-details">
+                <h3>Community Bulletins &amp; Ayuda</h3>
+                <p>Receive live public advisories, free medical and dental missions, farmer &amp; fisherfolk fuel subsidies, emergency alerts, and SK youth program notices.</p>
+                <div class="feature-card-footer">
+                  <span class="feature-tag">Real-Time Alerts</span>
+                  <span class="feature-tag">Social Services</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="front-feature-card">
+              <div class="front-feature-icon-box icon-rose">
+                <i data-lucide="scale"></i>
+              </div>
+              <div class="front-feature-details">
+                <h3>Blotter &amp; Incident Mediation</h3>
+                <p>File peaceful dispute mediation to the Lupon Tagapamayapa or report neighborhood hazards with optional whistle-blower identity protection and GPS map pins.</p>
+                <div class="feature-card-footer">
+                  <span class="feature-tag">Lupon Tagapamayapa</span>
+                  <span class="feature-tag">Protected Identity</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="front-feature-card">
+              <div class="front-feature-icon-box icon-cyan">
+                <i data-lucide="map"></i>
+              </div>
+              <div class="front-feature-details">
+                <h3>Interactive GIS Barangay Map</h3>
+                <p>Explore Purok boundaries, evacuation zones, barangay hall locations, health centers, schools, and emergency reporting hotlines via satellite &amp; street maps.</p>
+                <div class="feature-card-footer">
+                  <span class="feature-tag">Purok Boundaries</span>
+                  <span class="feature-tag">Evacuation Centers</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="front-feature-card">
+              <div class="front-feature-icon-box icon-purple">
+                <i data-lucide="vote"></i>
+              </div>
+              <div class="front-feature-details">
+                <h3>Participatory Budget Voting</h3>
+                <p>Voice your priority on local barangay projects—vote on street drainage, solar lighting, senior wellness programs, and review the public ledger of ordinances.</p>
+                <div class="feature-card-footer">
+                  <span class="feature-tag">Constituent Voting</span>
+                  <span class="feature-tag">Public Ledger</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="front-feature-card">
+              <div class="front-feature-icon-box icon-indigo">
+                <i data-lucide="qr-code"></i>
+              </div>
+              <div class="front-feature-details">
+                <h3>Digital Resident Profile &amp; QR ID</h3>
+                <p>Access your personal digital resident credentials, downloadable QR citizen card for offline relief validation, and update notification preferences anytime.</p>
+                <div class="feature-card-footer">
+                  <span class="feature-tag">Offline QR ID</span>
+                  <span class="feature-tag">Aid Verification</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Step Walkthrough Banner -->
+          <div class="front-steps-section">
+            <h3 class="steps-heading"><i data-lucide="route"></i> How to Access Barangay Services Online</h3>
+            <div class="front-steps-grid">
+              <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                  <h4>Register Your Resident Account</h4>
+                  <p>Provide your name, Purok residence, and contact details to receive an official assigned Resident ID.</p>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                  <h4>Submit Your Request or Vote</h4>
+                  <p>Choose clearance type, submit blotter report, or cast your vote on community proposals.</p>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                  <h4>Track Progress &amp; Download</h4>
+                  <p>Monitor real-time approval status and download official QR-verified digital certificates.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Professional Footer Banner -->
+          <footer class="front-footer-banner">
+            <div class="footer-primary-row">
+              <div class="footer-seal-box">
+                <div class="footer-seal-circle">🏛️</div>
+                <div>
+                  <div class="footer-entity-title">Barangay Mercedes, Catbalogan City</div>
+                  <div class="footer-entity-sub">Samar 6700 • Eastern Visayas (Region VIII)</div>
+                </div>
+              </div>
+              <div class="footer-emergency-box">
+                <span class="emergency-label"><i data-lucide="phone-call"></i> Emergency Hotlines:</span>
+                <span class="emergency-number">Barangay Hall: 0917-000-0001</span>
+                <span class="emergency-number">CDRRMO Catbalogan: 0917-500-1234</span>
+                <span class="emergency-number">PNP Catbalogan: 0998-598-6512</span>
+              </div>
+            </div>
+            
+          </footer>
+
+        </div><!-- end pageFrontWelcome -->
+
+
+        <!-- ===== VIEW 2: RESIDENT REGISTRATION PAGE ===== -->
+        <div id="pageResidentRegister" class="auth-page-view-container hidden">
+          <div class="auth-page-card auth-page-card-expanded">
+            
+            <div class="page-view-header-with-back">
+              <button type="button" class="btn-back-to-front" id="btnBackToFrontFromReg">
+                <i data-lucide="arrow-left"></i> Back to Front Page
+              </button>
+              <div class="page-view-header-title">
+                <h2><i data-lucide="user-plus"></i> Resident Registration</h2>
+     <div style="margin: 0.5rem 0; font-size: 0.85rem; color: var(--text-muted);">Assigned Resident ID: <strong id="fullAssignedResidentId" class="badge badge-primary">Assigned after registration</strong></div>
+                <p>Create your official Barangay Mercedes resident account to access all digital services.</p>
+              </div>
+            </div>
+
+            <div id="regSuccessBanner" class="reg-success-banner hidden">
+              <i data-lucide="check-circle-2"></i>
+              <div>
+                <strong>Registration Successful!</strong>
+                <span id="regSuccessMsg">Your account has been created. Please sign in to continue.</span>
+              </div>
+            </div>
+
+            <form id="fullResidentRegisterForm">
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <label class="form-label">Username *</label>
+                  <input type="text" id="fullRegResUsername" class="form-input" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fullRegResFirstName">First Name *</label>
+                  <input type="text" id="fullRegResFirstName" class="form-input" autocomplete="given-name" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fullRegResMiddleName">Middle Name</label>
+                  <input type="text" id="fullRegResMiddleName" class="form-input" autocomplete="additional-name">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fullRegResLastName">Last Name *</label>
+                  <input type="text" id="fullRegResLastName" class="form-input" autocomplete="family-name" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Purok Residence *</label>
+                  <select id="fullRegResPurok" class="form-select" required>
+                    <option value="Purok 1">Purok 1</option>
+                    <option value="Purok 2">Purok 2</option>
+                    <option value="Purok 3" selected>Purok 3</option>
+                    <option value="Purok 4">Purok 4</option>
+                    <option value="Purok 5">Purok 5</option>
+                    <option value="Purok 6">Purok 6</option>
+                    <option value="Purok 7">Purok 7</option>
+                    <option value="Purok 8">Purok 8</option>
+                  </select>
+                </div>
+
+                <div class="form-group full-width residency-id-section">
+                  <h3 class="residency-id-title">Residency Verification</h3>
+                  <p class="form-help-text">Choose your ID and upload a clear photo showing your name; include the side with your address if it is separate. Also take a selfie while holding the same original ID beside your face, with its front visible. If automatic text reading cannot confirm your address, you can still submit; staff will verify it before approving your account. Staff manually review the ID and selfie before approval; the system does not compare faces. Review images are accessible only to staff and are deleted after the review decision.</p>
+                  <div class="residency-id-fields">
+                    <div class="form-group">
+                      <label class="form-label" for="fullRegResIdType">Type of ID *</label>
+                      <select id="fullRegResIdType" class="form-select" data-resident-id-type required>
+                        <option value="" selected disabled>Select ID type</option>
+                        <option value="national_id">Philippine National ID (PhilID / ePhilID)</option>
+                        <option value="passport">Philippine Passport</option>
+                        <option value="drivers_license">Driver's License</option>
+                        <option value="umid">UMID</option>
+                        <option value="sss_id">SSS ID</option>
+                        <option value="gsis_id">GSIS ID</option>
+                        <option value="philhealth_id">PhilHealth ID</option>
+                        <option value="postal_id">Postal ID</option>
+                        <option value="prc_id">PRC ID</option>
+                        <option value="voters_id">Voter's ID / COMELEC Certificate</option>
+                        <option value="senior_id">Senior Citizen ID</option>
+                        <option value="pwd_id">PWD ID</option>
+                        <option value="solo_parent_id">Solo Parent ID</option>
+                        <option value="barangay_id">Barangay ID / Residency Certificate</option>
+                        <option value="other">Other official ID</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="fullRegResIdNumber">ID Number (if shown)</label>
+                      <input type="text" id="fullRegResIdNumber" class="form-input" data-resident-id-number
+                        maxlength="80" autocomplete="off" placeholder="Enter the number printed on your ID">
+                      <p class="form-help-text" data-resident-id-number-status role="status" aria-live="polite">
+                        The front photo is read in your browser. Check the detected number; you can edit it.
+                      </p>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="fullRegResIdFront">Front photo of ID *</label>
+                      <input type="file" id="fullRegResIdFront" class="form-input residency-id-file"
+                        data-resident-id-front accept="image/jpeg,image/png,image/webp" capture="environment" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="fullRegResIdBack">Back photo (if address is on the back)</label>
+                      <input type="file" id="fullRegResIdBack" class="form-input residency-id-file"
+                        data-resident-id-back accept="image/jpeg,image/png,image/webp" capture="environment">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="fullRegResFaceSelfie">Selfie holding your ID *</label>
+                      <input type="file" id="fullRegResFaceSelfie" class="form-input residency-id-file"
+                        data-resident-face-selfie accept="image/jpeg,image/png,image/webp" capture="user" required>
+                    </div>
+                  </div>
+                  <label class="checkbox-label full-width">
+                    <input type="checkbox" data-resident-review-consent required>
+                    <span>I consent to staff reviewing my ID photos and selfie holding the ID. I understand the review images will be accessible only to staff and deleted after the staff decision.</span>
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Date of Birth *</label>
+                  <input type="date" id="fullRegResDob" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Gender *</label>
+                  <select id="fullRegResGender" class="form-select" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Others</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Civil Status *</label>
+                  <select id="fullRegResCivil" class="form-select" required>
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Widowed">Widowed</option>
+                    <option value="Separated">Separated</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Mobile Contact Number *</label>
+                  <input type="tel" id="fullRegResContact" class="form-input" placeholder="09XX-XXX-XXXX" required>
+                </div>
+
+                <div class="form-group full-width">
+                  <div class="registration-email-verification">
+                    <div class="form-group">
+                      <label class="form-label" for="fullRegResEmail">Email Address *</label>
+                      <div class="registration-code-input-row">
+                        <input type="email" id="fullRegResEmail" class="form-input" placeholder="you@example.com" required
+                          data-registration-email
+                          maxlength="254" autocomplete="email">
+                        <button type="button" class="btn btn-secondary" data-registration-send>Send code</button>
+                      </div>
+                    </div>
+                    <div id="fullRegEmailCodeGroup" class="form-group" data-registration-code-group>
+                      <label class="form-label" for="fullRegEmailCode">6-digit email verification code *</label>
+                      <div class="registration-code-input-row">
+                        <input type="text" id="fullRegEmailCode" class="form-input" inputmode="numeric"
+                          autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Send code first"
+                          data-registration-email-code disabled>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="form-help-text">Verify that you own this email address before creating your resident account. Email verification does not replace barangay residency verification.</p>
+                  <p id="fullRegEmailCodeStatus" class="form-help-text" role="status" data-registration-code-status></p>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Occupation / Profession</label>
+                  <input type="text" id="fullRegResOccupation" class="form-input"
+                    placeholder="Enter Occupation / Profession">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Voter Status *</label>
+                  <select id="fullRegResVoter" class="form-select" required>
+                    <option value="Registered Voter">Registered Voter (Brgy. Mercedes)</option>
+                    <option value="Non-Voter">Non-Voter / Transferring</option>
+                  </select>
+                </div>
+
+                <div class="form-group full-width">
+                  <label class="form-label">Sector Affiliations</label>
+                  <div class="sector-checkbox-grid">
+                    <label class="checkbox-pill"><input type="checkbox" name="fullRegSector" value="Senior Citizen">
+                      Senior Citizen</label>
+                    <label class="checkbox-pill"><input type="checkbox" name="fullRegSector" value="PWD"> PWD</label>
+                    <label class="checkbox-pill"><input type="checkbox" name="fullRegSector" value="Youth / SK"> Youth
+                      (15-30)</label>
+                    <label class="checkbox-pill"><input type="checkbox" name="fullRegSector" value="Solo Parent"> Solo
+                      Parent</label>
+                    <label class="checkbox-pill"><input type="checkbox" name="fullRegSector" value="Household Head">
+                      Household Head</label>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Account Password *</label>
+                  <div class="password-input-wrapper">
+                    <input type="password" id="fullRegResPass" class="form-input"
+                      placeholder="At least 6 characters, starts with a capital letter" required minlength="6"
+                      pattern="[A-Z][A-Za-z0-9]*" title="Use at least 6 letters or numbers and capitalize the first letter">
+                    <button type="button" class="password-toggle-btn" data-password-target="fullRegResPass"
+                      aria-label="Show password" title="Show password"><i data-lucide="eye"></i></button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Confirm Password *</label>
+                  <div class="password-input-wrapper">
+                    <input type="password" id="fullRegResPassConfirm" class="form-input" placeholder="Re-enter password"
+                      required minlength="6" pattern="[A-Z][A-Za-z0-9]*"
+                      title="Use at least 6 letters or numbers and capitalize the first letter">
+                    <button type="button" class="password-toggle-btn" data-password-target="fullRegResPassConfirm"
+                      aria-label="Show password" title="Show password"><i data-lucide="eye"></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block margin-top-lg"
+                style="font-size:1rem;padding:12px;">
+                <i data-lucide="user-check"></i> <span class="resident-registration-submit-label">Register</span>
+              </button>
+            </form>
+
+            <div class="auth-page-footer">
+              <span>Already have an account?</span>
+              <button type="button" class="btn-link-action" id="linkToLoginPage">Sign In Here</button>
+            </div>
+          </div>
+        </div><!-- end pageResidentRegister -->
+
+
+        <!-- ===== VIEW 3: RESIDENT LOGIN PAGE ===== -->
+        <div id="pageResidentLogin" class="auth-page-view-container hidden">
+          <div class="auth-page-card auth-page-card-compact">
+            
+            <div class="page-view-header-with-back">
+              <button type="button" class="btn-back-to-front" id="btnBackToFrontFromLogin">
+                <i data-lucide="arrow-left"></i> Back to Front Page
+              </button>
+              <div class="page-view-header-title">
+                <h2><i data-lucide="log-in"></i> Resident Sign In</h2>
+                <p>Sign in with your Resident ID or Contact Number.</p>
+              </div>
+            </div>
+
+            <!-- Post-registration success alert -->
+            <div id="loginSuccessAlert" class="reg-success-banner hidden">
+              <i data-lucide="check-circle-2"></i>
+              <div>
+                <strong id="loginAlertTitle">Registration Complete!</strong>
+                <span id="loginAlertMsg">Your account is ready. Please sign in below.</span>
+              </div>
+            </div>
+
+            <div id="loginErrorAlert" class="auth-error-banner hidden" role="alert">
+              <i data-lucide="user-round-x"></i>
+              <div>
+                <strong>Account Not Found</strong>
+                <span id="loginErrorMsg">No registered resident account matches your details.</span>
+                <button type="button" class="auth-error-action" id="loginErrorRegisterBtn">Create a resident account</button>
+              </div>
+            </div>
+
+            <form id="fullResidentLoginForm">
+              <div class="form-group margin-bottom-md">
+                <label class="form-label">Resident ID / Phone / Name *</label>
+                <div class="input-icon-wrapper">
+                  <i data-lucide="credit-card" class="input-icon"></i>
+                  <input type="text" id="fullResLoginId" class="form-input with-icon"
+                    placeholder="Enter Resident ID or Mobile Number" required>
+                </div>
+              </div>
+
+              <div class="form-group margin-bottom-md">
+                <label class="form-label">Password *</label>
+                <div class="input-icon-wrapper password-input-wrapper">
+                  <i data-lucide="lock" class="input-icon"></i>
+                  <input type="password" id="fullResLoginPass" class="form-input with-icon" placeholder="••••••••"
+                    required>
+                  <button type="button" class="password-toggle-btn" data-password-target="fullResLoginPass"
+                    aria-label="Show password" title="Show password"><i data-lucide="eye"></i></button>
+                </div>
+              </div>
+
+              <div class="registration-code-input-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="fullResRememberMe" checked> Remember me
+                </label>
+                <a href="#" id="fullForgotResPassBtn" class="auth-link">Forgot password?</a>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block margin-top-lg"
+                style="font-size:1rem;padding:12px;">
+                <i data-lucide="log-in"></i> Sign In to Resident Portal
+              </button>
+            </form>
+
+            <div class="auth-page-footer">
+              <span>Not yet registered?</span>
+              <button type="button" class="btn-link-action" id="linkToRegisterPage">Create an Account</button>
+            </div>
+          </div>
+        </div><!-- end pageResidentLogin -->
+
+      </div><!-- end auth-landing-body-container -->
+    </div><!-- end auth-landing-container -->
+  </div><!-- end authLandingScreen -->
+
+  <div id="residentDuplicateModal" class="modal-overlay hidden" role="alertdialog" aria-modal="true"
+    aria-labelledby="residentDuplicateTitle" aria-describedby="residentDuplicateMessage">
+    <div class="modal-container account-conflict-modal">
+      <div class="account-conflict-header">
+        <div class="account-conflict-icon" aria-hidden="true">
+          <i data-lucide="user-round-x"></i>
+        </div>
+        <div>
+          <p class="account-conflict-eyebrow">Registration update</p>
+          <h3 id="residentDuplicateTitle">Account already registered</h3>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p id="residentDuplicateMessage" class="account-conflict-message"></p>
+        <p class="account-conflict-next-step">Continue to sign in with your existing resident account.</p>
+      </div>
+      <div class="modal-footer account-conflict-footer">
+        <button type="button" class="btn btn-primary" id="residentDuplicateLoginBtn">
+          Go to sign in <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff login must be outside the hidden dashboard so it is available before sign-in. -->
+  <div id="staffConsoleModal" class="modal-overlay hidden">
+    <div class="modal-container sc-simple-container">
+
+      <!-- Header -->
+      <div class="sc-simple-header">
+        <div class="sc-simple-header-left">
+          <div class="sc-simple-icon">
+            <i data-lucide="shield-check"></i>
+          </div>
+          <div>
+            <h3 class="sc-simple-title">Staff / Official Console</h3>
+            <p class="sc-simple-sub">Brgy. Mercedes &bull; Authorized Personnel Only</p>
+          </div>
+        </div>
+        <button class="sc-close-btn" id="closeStaffConsoleBtn">&times;</button>
+      </div>
+
+      <!-- Body -->
+      <div class="sc-simple-body">
+
+        <div class="staff-default-box">
+          <div class="staff-box-header">
+            <i data-lucide="key-round"></i>
+            <span>Authorized Staff Sign-in</span>
+          </div>
+          <div class="staff-box-body">
+            Use staff credentials provided by the system administrator.
+          </div>
+        </div>
+
+        <div id="staffLoginErrorAlert" class="auth-error-banner hidden" role="alert">
+          <i data-lucide="shield-alert"></i>
+          <div>
+            <strong>Staff Account Not Found</strong>
+            <span id="staffLoginErrorMsg">No official staff account matches your details.</span>
+          </div>
+        </div>
+
+        <form id="staffConsoleLoginForm">
+          <div class="form-group margin-bottom-md">
+            <label class="form-label">Official Staff Email / ID *</label>
+            <div class="input-icon-wrapper">
+              <i data-lucide="mail" class="input-icon"></i>
+              <input type="text" id="scStaffEmail" class="form-input with-icon"
+                placeholder="admin@mercedes.gov.ph" required>
+            </div>
+          </div>
+
+          <div class="form-group margin-bottom-md">
+            <label class="form-label">Official Position / Role *</label>
+            <select id="scStaffPosition" class="form-select" required>
+              <option value="Punong Barangay">Hon. Punong Barangay (Barangay Captain)</option>
+              <option value="Barangay Secretary">Barangay Secretary</option>
+              <option value="Barangay Treasurer">Barangay Treasurer</option>
+              <option value="SK Chairman">SK Chairman</option>
+              <option value="Barangay Kagawad">Barangay Kagawad</option>
+            </select>
+          </div>
+
+          <div class="form-group margin-bottom-md">
+            <label class="form-label">Security Access Code / Password *</label>
+            <div class="input-icon-wrapper">
+              <i data-lucide="lock" class="input-icon"></i>
+              <input type="password" id="scStaffPass" class="form-input with-icon" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-block sc-signin-btn">
+            <i data-lucide="shield-check"></i> Sign In to Staff Console
+          </button>
+        </form>
+
+      </div>
+    </div>
+    <button id="staffConsoleScrollBtn" class="staff-console-scroll-btn hidden" type="button" aria-label="Scroll to bottom" title="Scroll to bottom">
+      <i data-lucide="chevrons-down"></i>
+    </button>
+  </div>
+
+  <!-- Main Web Application Container -->
+  <div id="app" class="app-layout hidden">
+
+    <!-- Top Navigation Header -->
+    <header class="top-navbar">
+      <div class="brand-section">
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle navigation menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <div id="mainHeaderBrandLogo" class="brand-logo" title="Staff Console Access">
+          <div class="seal-avatar">
+            <img src="/assets/mercedes-seal-light.webp" alt="Barangay Mercedes Seal" class="brand-seal" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <span class="seal-icon" style="display: none;">🏛️</span>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">BRGY. MERCEDES</div>
+            <div class="brand-subtitle">Catbalogan City, Samar • Governance Ecosystem</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle Light/Dark Theme">
+          <i data-lucide="moon" id="themeIcon"></i>
+        </button>
+
+        <!-- Notifications -->
+        <div class="dropdown-wrapper">
+          <button id="notifBellBtn" class="icon-btn notif-btn" title="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notif-badge" id="notifBadge">0</span>
+          </button>
+          <div id="notifDropdown" class="dropdown-menu notif-dropdown hidden">
+            <div class="dropdown-header">
+              <div class="dropdown-header-title">
+                <h3>Notifications</h3>
+                <span class="badge badge-primary" id="notifHeaderCount">0 New</span>
+              </div>
+              <button id="markAllReadBtn" class="btn-text-action" title="Mark all as read">
+                <i data-lucide="check-check"></i> Mark all read
+              </button>
+            </div>
+
+            <div class="notif-filters">
+              <button class="notif-filter-btn active" data-notif-filter="all">All</button>
+              <button class="notif-filter-btn" data-notif-filter="unread">Unread</button>
+              <button class="notif-filter-btn" data-notif-filter="urgent">Urgent</button>
+            </div>
+
+            <div id="notifList" class="notif-list">
+              <!-- Dynamically populated by JS -->
+            </div>
+
+            <div class="dropdown-footer">
+              <button id="clearReadNotifsBtn" class="footer-action-btn text-muted">
+                <i data-lucide="trash-2"></i> Clear Read
+              </button>
+              <button id="viewAnnouncementsNotifBtn" class="footer-action-btn primary">
+                View Bulletins <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Profile Pill & Dropdown -->
+        <div class="dropdown-wrapper">
+          <button id="userProfileBtn" class="user-profile-pill" title="User Account Menu">
+            <div class="avatar-circle" id="userAvatar">RU</div>
+            <div class="user-info-text">
+              <div class="user-name" id="userName">Resident User</div>
+              <div class="user-role-badge" id="userRoleBadge">Resident • Purok 1</div>
+            </div>
+            <i data-lucide="chevron-down" class="profile-dropdown-icon"></i>
+          </button>
+
+          <div id="userAccountDropdown" class="dropdown-menu user-dropdown hidden">
+            <div class="user-dropdown-header">
+              <div class="avatar-circle avatar-lg" id="dropdownAvatar">RU</div>
+              <div class="user-dropdown-meta">
+                <h4 id="dropdownName">Resident User</h4>
+                <div class="user-dropdown-tags">
+                  <span class="user-role-badge" id="dropdownRoleBadge">Resident • Purok 1</span>
+                  <span class="user-id-sub" id="dropdownIdSub">ID: Not assigned</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-dropdown-body">
+              <button class="dropdown-item profile-action" id="userMenuProfileBtn">
+                <div class="dropdown-icon-box icon-emerald">
+                  <i data-lucide="user"></i>
+                </div>
+                <div class="dropdown-item-text">
+                  <span class="item-title">Profile</span>
+                  <span class="item-desc">View resident card &amp; details</span>
+                </div>
+                <i data-lucide="chevron-right" class="item-arrow"></i>
+              </button>
+
+              <div class="dropdown-divider" id="userMenuProfileDivider"></div>
+
+              <button class="dropdown-item logout-action" id="userLogoutBtn">
+                <div class="dropdown-icon-box icon-rose">
+                  <i data-lucide="log-out"></i>
+                </div>
+                <div class="dropdown-item-text">
+                  <span class="item-title">Logout</span>
+                  <span class="item-desc">Sign out of active session</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Layout: Sidebar + Main Content -->
+    <div class="body-container">
+
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-menu">
+          <div class="menu-group">
+            <button type="button" class="menu-label menu-group-toggle" aria-expanded="true">
+              <span>Main Ecosystem</span>
+              <i data-lucide="chevron-up" aria-hidden="true"></i>
+            </button>
+            <button class="nav-link active" data-tab="overview">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Overview Dashboard</span>
+            </button>
+            <button class="nav-link staff-admin-dashboard-content" data-tab="audit-log">
+              <i data-lucide="history"></i>
+              <span>System Audit Log</span>
+            </button>
+            <button class="nav-link staff-admin-dashboard-content" data-tab="residents">
+              <i data-lucide="users"></i>
+              <span>Resident Information</span>
+              <span class="nav-badge" id="residentCountBadge">0</span>
+            </button>
+            <button class="nav-link staff-admin-dashboard-content" data-tab="pending-accounts">
+              <i data-lucide="user-check"></i>
+              <span>Pending Accounts</span>
+              <span class="nav-badge warning" id="pendingAccountsNavBadge" aria-label="Pending account reviews">0</span>
+            </button>
+            <button class="nav-link staff-admin-dashboard-content" data-tab="budget-monitoring">
+              <i data-lucide="bar-chart-3"></i>
+              <span>Community Budget Monitoring</span>
+            </button>
+            <button class="nav-link staff-admin-dashboard-content" data-tab="youth-monitoring">
+              <i data-lucide="graduation-cap"></i>
+              <span>Youth &amp; Skills Registry</span>
+            </button>
+            <button class="nav-link" data-tab="documents">
+              <i data-lucide="file-text"></i>
+              <span>Clearance &amp; Certificate Requests</span>
+              <span class="nav-badge" id="pendingDocBadge">4</span>
+            </button>
+            <button class="nav-link staff-admin-dashboard-content" data-tab="relief-distribution">
+              <i data-lucide="scan-line"></i>
+              <span>Relief &amp; Subsidy Distribution</span>
+            </button>
+            <button class="nav-link" id="residentClearanceRequestNav" type="button" data-tab="request-documents" style="display: none;">
+              <i data-lucide="file-plus"></i>
+              <span>Request Clearance / Certificates</span>
+            </button>
+            <button class="nav-link" id="requestIncidentNav" type="button" data-tab="blotter-reports">
+              <i data-lucide="scale"></i>
+              <span id="requestIncidentNavLabel">Blotter and Incidents Report</span>
+            </button>
+            <button class="nav-link resident-only-nav" type="button" data-tab="budget-voting">
+              <i data-lucide="vote"></i>
+              <span>Community Budget Voting</span>
+            </button>
+            <button class="nav-link resident-only-nav" type="button" data-tab="youth-registry">
+              <i data-lucide="graduation-cap"></i>
+              <span>Youth &amp; Skills Registry</span>
+            </button>
+            <button class="nav-link resident-only-nav" type="button" data-tab="business-portal">
+              <i data-lucide="store"></i>
+              <span>Business Permit Portal</span>
+            </button>
+            <button class="nav-link resident-only-nav" type="button" data-tab="public-ledger">
+              <i data-lucide="landmark"></i>
+              <span>Public Ledger &amp; Ordinances</span>
+            </button>
+            <button class="nav-link resident-only-nav" type="button" data-tab="map">
+              <i data-lucide="map-pin"></i>
+              <span>GIS Barangay Map</span>
+            </button>
+          </div>
+
+        </div>
+
+      </aside>
+
+      <!-- Sidebar Backdrop for Mobile -->
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+      <!-- Main Content View Container -->
+      <main class="main-content">
+
+        <!-- ================= TAB 1: OVERVIEW DASHBOARD ================= -->
+        <section id="tab-overview" class="tab-pane active admin-overview-scroll">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Barangay Governance Dashboard</h1>
+              <p class="page-subtitle">Welcome to Brgy. Mercedes Governance Ecosystem. Streamlining local public service
+                delivery & citizen engagement.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-primary staff-admin-dashboard-content" id="openAddAnnounceModalBtn">
+                <i data-lucide="megaphone"></i> Post Announcement
+              </button>
+            </div>
+          </div>
+
+          <!-- Community Bulletins & Broadcasts -->
+          <section class="overview-bulletins" aria-labelledby="overviewBulletinsTitle">
+            <div class="card-header">
+              <div>
+                <h2 id="overviewBulletinsTitle"><i data-lucide="megaphone"></i> Community Bulletins &amp; Broadcasts</h2>
+                <p>All official announcements and community updates.</p>
+              </div>
+            </div>
+            <div class="announcements-feed" id="overviewAnnouncementsFeed"></div>
+          </section>
+
+          <!-- Staff/Admin KPI Cards Grid -->
+          <div class="stats-grid staff-admin-dashboard-content">
+            <div class="stat-card gradient-emerald">
+              <div class="stat-header">
+                <span class="stat-title">Total Population</span>
+                <div class="stat-icon"><i data-lucide="users"></i></div>
+              </div>
+              <div class="stat-value" id="kpiPopulation">0</div>
+              <div class="stat-sub"><i data-lucide="home"></i> <span id="kpiHouseholds">0</span> Registered Households
+              </div>
+            </div>
+
+            <div class="stat-card gradient-blue">
+              <div class="stat-header">
+                <span class="stat-title">Pending Clearances</span>
+                <div class="stat-icon"><i data-lucide="clock"></i></div>
+              </div>
+              <div class="stat-value" id="kpiPendingDocs">0</div>
+              <div class="stat-sub"><i data-lucide="check-check"></i> <span id="kpiIssuedDocs">0</span> Issued
+                Clearances</div>
+            </div>
+
+          </div>
+
+          <!-- Dashboard Grid: Demographics & Quick Actions -->
+          <div class="dashboard-grid staff-admin-dashboard-content">
+            <!-- Left Column: Demographic Sector Breakdown -->
+            <div class="card dashboard-card">
+              <div class="card-header">
+                <h3><i data-lucide="pie-chart"></i> Community Demographic Sectors</h3>
+                <span class="badge badge-secondary">Brgy. Mercedes Registry</span>
+              </div>
+              <div class="card-body">
+                <div class="sector-progress-list">
+                  <div class="sector-item">
+                    <div class="sector-label">
+                      <span>Senior Citizens (60+)</span>
+                      <strong id="sectorSeniorsCount">0 (0%)</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-fill fill-amber" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="sector-item">
+                    <div class="sector-label">
+                      <span>Persons with Disability (PWD)</span>
+                      <strong id="sectorPwdCount">0 (0%)</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-fill fill-purple" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="sector-item">
+                    <div class="sector-label">
+                      <span>Youth &amp; SK Sector (15–30 y/o)</span>
+                      <strong id="sectorYouthCount">0 (0%)</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-fill fill-blue" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="sector-item">
+                    <div class="sector-label">
+                      <span>Solo Parents</span>
+                      <strong id="sectorSoloParentCount">0 (0%)</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-fill fill-emerald" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="sector-item">
+                    <div class="sector-label">
+                      <span>Registered Voters</span>
+                      <strong id="sectorVotersCount">0 (0%)</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-fill fill-cyan" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Quick Action Shortcuts -->
+            <div class="card dashboard-card">
+              <div class="card-header">
+                <h3><i data-lucide="sparkles"></i> Ecosystem Quick Actions</h3>
+              </div>
+              <div class="card-body">
+                <div class="quick-action-grid">
+                  <button class="action-tile" id="tileViewAnnouncements">
+                    <div class="tile-icon icon-blue"><i data-lucide="rss"></i></div>
+                    <div class="tile-text">
+                      <strong>Barangay Bulletins</strong>
+                      <span>View latest news & health advisories</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: SYSTEM AUDIT LOG ================= -->
+        <section id="tab-audit-log" class="tab-pane staff-admin-dashboard-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">System Activity Audit Log</h1>
+              <p class="page-subtitle">Review administrative activity across the Barangay Mercedes governance system.</p>
+            </div>
+            <span class="badge badge-secondary audit-compliance-badge">RA 10173 Data Privacy Compliance</span>
+          </div>
+
+          <div class="card audit-log-card">
+            <div class="card-header">
+              <h2><i data-lucide="history"></i> Recent System Activity</h2>
+              <span class="badge badge-primary">Live Feed</span>
+            </div>
+            <div class="card-body">
+              <div class="audit-list audit-log-list" id="dashboardAuditList">
+                <!-- Dynamically Rendered -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: RESIDENT INFORMATION ================= -->
+        <section id="tab-residents" class="tab-pane staff-admin-dashboard-content admin-residents-scroll">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Resident Information</h1>
+              <p class="page-subtitle">View and manage the information of residents registered in the barangay.</p>
+            </div>
+            <div class="page-actions">
+              <span class="badge badge-primary" id="residentDirectorySummary">0 resident records</span>
+              <button class="btn btn-secondary" id="scrollToResidentDirectoryBtn" type="button" title="Scroll to resident directory">
+                <i data-lucide="arrow-down-to-line"></i> View Directory
+              </button>
+              <button class="btn btn-primary" id="openAddResidentModalBtn" type="button">
+                <i data-lucide="user-plus"></i> Add Resident Information
+              </button>
+            </div>
+          </div>
+
+          <div class="card filter-card">
+            <div class="filter-row">
+              <label class="search-box" for="residentSearchInput">
+                <i data-lucide="search"></i>
+                <input type="search" id="residentSearchInput" placeholder="Search name, Resident ID, or household number" aria-label="Search resident information">
+              </label>
+              <div class="filter-group">
+                <select id="purokFilterSelect" class="form-select" aria-label="Filter residents by Purok">
+                  <option value="ALL">All Puroks</option>
+                  <option value="Purok 1">Purok 1</option>
+                  <option value="Purok 2">Purok 2</option>
+                  <option value="Purok 3">Purok 3</option>
+                  <option value="Purok 4">Purok 4</option>
+                  <option value="Purok 5">Purok 5</option>
+                  <option value="Purok 6">Purok 6</option>
+                  <option value="Purok 7">Purok 7</option>
+                  <option value="Purok 8">Purok 8</option>
+                </select>
+                <select id="sectorFilterSelect" class="form-select" aria-label="Filter residents by sector">
+                  <option value="ALL">All sectors</option>
+                  <option value="Senior Citizen">Senior Citizens</option>
+                  <option value="PWD">PWD</option>
+                  <option value="Youth / SK">Youth / SK</option>
+                  <option value="Solo Parent">Solo Parents</option>
+                  <option value="Household Head">Household Heads</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="directory-toolbar">
+            <div class="registrant-report-summary">
+              <span id="registrantReportTotal" class="badge badge-primary">0 Total Registrants</span>
+              <div id="registrantReportCharts" class="registrant-report-charts"></div>
+            </div>
+            <div class="view-toggle-group" role="group" aria-label="Resident directory view">
+              <button id="viewTableBtn" class="btn btn-secondary active btn-sm" type="button" title="Table View"><i data-lucide="table"></i> Table</button>
+              <button id="viewGridBtn" class="btn btn-secondary btn-sm" type="button" title="Grid View"><i data-lucide="layout-grid"></i> Grid</button>
+            </div>
+          </div>
+    <div id="residentTableView" class="resident-table-view">
+    <div class="card table-card" id="residentDirectoryTable">
+            <div class="table-responsive">
+              <table class="data-table resident-directory-table">
+                <thead>
+                  <tr>
+                    <th>Resident</th>
+                    <th>Contact &amp; Email</th>
+                    <th>Location</th>
+                    <th>Personal Information</th>
+                    <th>Occupation</th>
+                    <th>Voter Status</th>
+                    <th>Identity Review</th>
+                    <th>Account Created</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="residentTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          </div>
+    <div id="residentGridView" class="resident-grid-container hidden"></div>
+        </section>
+
+        <section id="tab-pending-accounts" class="tab-pane staff-admin-dashboard-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title"><i data-lucide="user-check"></i> Pending Resident Accounts</h1>
+              <p class="page-subtitle">Review each applicant's ID and selfie before granting resident portal access.</p>
+            </div>
+            <span class="badge badge-warning" id="pendingAccountsSummary">0 pending accounts</span>
+          </div>
+          <p class="form-help-text">Open an applicant to inspect the submitted ID and selfie. The system does not compare faces; staff must review the images and residency before deciding. Approving or rejecting a registration deletes its review images.</p>
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Applicant</th>
+                    <th>Resident ID</th>
+                    <th>Email</th>
+                    <th>Purok</th>
+                    <th>Registered</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingAccountsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: DOCUMENT CLEARANCE PROCESSING ================= -->
+        <section id="tab-documents" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Barangay Clearance &amp; Certificate Requests</h1>
+              <p class="page-subtitle">Request, review, approve, and print official barangay clearances and
+                certificates.</p>
+            </div>
+            <div class="page-actions">
+      <button class="btn btn-primary staff-admin-dashboard-content" id="approveAllPendingDocsBtn" type="button">
+        <i data-lucide="check-check"></i> Approve / Allow All Pending
+      </button>
+    </div>
+          </div>
+
+          <!-- Filter Tabs for Document Status -->
+          <div class="status-tab-bar">
+            <button class="status-tab active" data-docstatus="ALL">All Requests (<span
+                id="countDocAll">0</span>)</button>
+            <button class="status-tab" data-docstatus="Pending">Pending Review (<span
+                id="countDocPending">0</span>)</button>
+            <button class="status-tab" data-docstatus="Approved">Approved / Ready (<span
+                id="countDocApproved">0</span>)</button>
+            <button class="status-tab" data-docstatus="Issued">Issued & Printed (<span
+                id="countDocIssued">0</span>)</button>
+            <button class="status-tab" data-docstatus="Rejected">Rejected (<span
+                id="countDocRejected">0</span>)</button>
+          </div>
+
+          <!-- Documents List Table -->
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Control No.</th>
+                    <th>Applicant Name</th>
+                    <th>Document Type</th>
+                    <th>Purpose</th>
+                    <th>Purok</th>
+                    <th>Date Requested</th>
+                    <th>Fee Status</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="docTableBody">
+                  <!-- Dynamically Injected -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: RESIDENT CLEARANCE / CERTIFICATE REQUEST ================= -->
+        <section id="tab-request-documents" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Request Clearance / Certificates</h1>
+              <p class="page-subtitle">Submit resident clearance or certificate requests with the same document requirements.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i data-lucide="file-text"></i> Resident Request Form</h3>
+            </div>
+            <div class="card-body">
+              <form id="residentDocRequestForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="residentDocFirstName">First Name *</label>
+                    <input type="text" id="residentDocFirstName" class="form-input" autocomplete="given-name" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="residentDocMiddleName">Middle Name</label>
+                    <input type="text" id="residentDocMiddleName" class="form-input" autocomplete="additional-name">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="residentDocLastName">Last Name *</label>
+                    <input type="text" id="residentDocLastName" class="form-input" autocomplete="family-name" required>
+                  </div>
+
+                  <div class="form-group full-width">
+                    <label class="form-label" for="residentDocAddressInput">Purok *</label>
+                    <select id="residentDocAddressInput" class="form-select" required>
+                      <option value="">Select your Purok</option>
+                      <option value="Purok 1">Purok 1</option>
+                      <option value="Purok 2">Purok 2</option>
+                      <option value="Purok 3">Purok 3</option>
+                      <option value="Purok 4">Purok 4</option>
+                      <option value="Purok 5">Purok 5</option>
+                      <option value="Purok 6">Purok 6</option>
+                      <option value="Purok 7">Purok 7</option>
+                      <option value="Purok 8">Purok 8</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Age *</label>
+                    <input type="number" id="residentDocAgeInput" class="form-input" min="0" max="120" placeholder="Enter age" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Date of Birth *</label>
+                    <input type="date" id="residentDocDobInput" class="form-input" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Civil Status *</label>
+                    <select id="residentDocCivilStatusSelect" class="form-select" required>
+                      <option value="Single">Single</option>
+                      <option value="Married">Married</option>
+                      <option value="Widowed">Widowed</option>
+                      <option value="Separated">Separated</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Nationality *</label>
+                    <input type="text" id="residentDocNationalityInput" class="form-input" placeholder="Enter nationality" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Document Type *</label>
+                    <select id="residentDocTypeSelect" class="form-select" required>
+                      <option value="Barangay Clearance">Barangay Clearance</option>
+                      <option value="Certificate of Indigency">Certificate of Indigency</option>
+                      <option value="Certificate of Residency">Certificate of Residency</option>
+                      <option value="First Time Jobseeker Certificate">First Time Jobseeker Certificate (RA 11261)</option>
+                      <option value="Barangay Business Permit Recommendation">Barangay Business Clearance</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Purpose of Request *</label>
+                    <input type="text" id="residentDocPurposeInput" class="form-input" placeholder="Enter purpose of request" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="residentDocGovernmentIdTypeSelect">Valid Government ID Type (Optional)</label>
+                    <select id="residentDocGovernmentIdTypeSelect" class="form-select">
+                      <option value="">Select an ID type</option>
+                      <option value="Philippine National ID (PhilID)">Philippine National ID (PhilID)</option>
+                      <option value="Passport">Passport</option>
+                      <option value="Driver's License">Driver's License</option>
+                      <option value="UMID">UMID</option>
+                      <option value="Voter's ID">Voter's ID</option>
+                      <option value="PRC ID">PRC ID</option>
+                      <option value="Postal ID">Postal ID</option>
+                      <option value="PhilHealth ID">PhilHealth ID</option>
+                      <option value="SSS ID">SSS ID</option>
+                      <option value="GSIS eCard">GSIS eCard</option>
+                      <option value="Senior Citizen ID">Senior Citizen ID</option>
+                      <option value="PWD ID">PWD ID</option>
+                      <option value="Other Government-issued ID">Other Government-issued ID</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="residentDocGovernmentIdInput">ID Number (Optional)</label>
+                    <input type="text" id="residentDocGovernmentIdInput" class="form-input" placeholder="Enter the ID number">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Urgency Level</label>
+                    <select id="residentDocUrgencySelect" class="form-select">
+                      <option value="Standard">Standard Processing (1-2 days)</option>
+                      <option value="Rush">Rush (Same Day)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="modal-footer" style="padding: 0; margin-top: 1.5rem; border-top: none; justify-content: flex-end;">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> Submit Clearance Request</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <button id="residentClearanceScrollBtn" class="resident-clearance-scroll-btn hidden" type="button" aria-label="Scroll to bottom" title="Scroll to bottom">
+            <i data-lucide="chevrons-down"></i>
+          </button>
+        </section>
+
+        <!-- ================= TAB 5: BLOTTER AND INCIDENTS REPORT ================= -->
+    <div id="incidentsGrid" class="incidents-grid hidden"></div>
+        <section id="tab-blotter-reports" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title"><span id="incidentPageTitle">Blotter and Incidents Report</span> <span id="activeIncidentBadge" class="badge badge-warning" style="font-size: 0.75rem; vertical-align: middle;">0 Active</span></h1>
+              <p class="page-subtitle" id="incidentPageSubtitle">Resident-submitted blotter and incident reports received by the barangay.</p>
+            </div>
+          </div>
+
+          <div id="incidentInlineFormHost"></div>
+
+          <div class="card table-card incident-records-panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Case No.</th>
+                    <th>Complainant</th>
+                    <th>Category</th>
+                    <th>Respondent</th>
+                    <th>Purok</th>
+                    <th>Date Filed</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="blotterReportsTableBody">
+                  <!-- Dynamically injected -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: ANNOUNCEMENTS ================= -->
+        <section id="tab-announcements" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Community Bulletins & Broadcasts</h1>
+              <p class="page-subtitle">Official announcements, emergency alerts, medical missions, and barangay assembly
+                notices.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h2><i data-lucide="megaphone"></i> Post a community announcement</h2>
+              <p class="form-help-text">Choose a category, set the target audience, write the announcement, then select “Broadcast Bulletin.” Published announcements appear on the Overview Dashboard.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 6: CAPSTONE RESEARCH DETAILS ================= -->
+    <button id="openCapstoneModalBtn" type="button" class="hidden"></button>
+        <section id="tab-capstone" class="tab-pane">
+          <div class="capstone-doc-card">
+            <div class="capstone-header">
+              <div class="ssu-crest">🎓</div>
+              <div>
+                <h2>DESIGN AND DEVELOPMENT OF BARANGAY GOVERNANCE ECOSYSTEM IN BRGY MERCEDES</h2>
+                <p class="capstone-sub">An Undergraduate Capstone Project • Bachelor of Science in Information
+                  Technology</p>
+                <p class="capstone-institution">SAMAR STATE UNIVERSITY • College of Arts and Sciences • Catbalogan City,
+                  Samar • Batch 2026</p>
+              </div>
+            </div>
+
+            <div class="authors-ribbon">
+              <div class="author-item">
+                <i data-lucide="graduation-cap"></i> <strong>BSIT Capstone Research Team</strong>
+              </div>
+              <div class="author-item">
+                <i data-lucide="building"></i> <strong>Samar State University</strong>
+              </div>
+              <div class="author-item">
+                <i data-lucide="calendar"></i> <strong>Academic Year 2025–2026</strong>
+              </div>
+            </div>
+
+            <div class="capstone-sections">
+              <!-- SDLC Framework Interactive Showcase -->
+              <div class="cap-box">
+                <h3><i data-lucide="git-branch"></i> Software Development Life Cycle (Agile SDLC)</h3>
+                <p>The system was engineered following the 6-phase Agile SDLC methodology to ensure high adaptability,
+                  continuous stakeholder feedback, and iterative quality delivery.</p>
+
+                <div class="sdlc-pipeline">
+                  <div class="sdlc-step">
+                    <div class="step-num">1</div>
+                    <div class="step-title">Planning</div>
+                    <div class="step-desc">Identified governance bottlenecks in Brgy. Mercedes manual processing.</div>
+                  </div>
+                  <div class="sdlc-step">
+                    <div class="step-num">2</div>
+                    <div class="step-title">Requirements</div>
+                    <div class="step-desc">Defined resident profiling, document clearance, blotter, & bulleting specs.
+                    </div>
+                  </div>
+                  <div class="sdlc-step">
+                    <div class="step-num">3</div>
+                    <div class="step-title">Design</div>
+                    <div class="step-desc">3-Tier Architecture, modern CSS design tokens, HSL palette & UX wireframes.
+                    </div>
+                  </div>
+                  <div class="sdlc-step">
+                    <div class="step-num">4</div>
+                    <div class="step-title">Development</div>
+                    <div class="step-desc">Built modular frontend SPA engine, local persistent database & doc generator.
+                    </div>
+                  </div>
+                  <div class="sdlc-step">
+                    <div class="step-num">5</div>
+                    <div class="step-title">Testing</div>
+                    <div class="step-desc">Unit, Integration, & UAT evaluated under ISO/IEC 25010 Quality Model.</div>
+                  </div>
+                  <div class="sdlc-step">
+                    <div class="step-num">6</div>
+                    <div class="step-title">Deployment</div>
+                    <div class="step-desc">Deployed web ecosystem for Brgy. Mercedes officials & residents.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ISO/IEC 25010 Evaluation Scorecard -->
+              <div class="cap-box">
+                <h3><i data-lucide="check-square"></i> ISO/IEC 25010 Software Quality Evaluation</h3>
+                <div class="iso-grid">
+                  <div class="iso-card">
+                    <h4>Functional Suitability</h4>
+                    <p>Completeness and correctness of clearance issuance, blotter tracking, and profiling.</p>
+                    <span class="score-badge">4.95 / 5.0 (Excellent)</span>
+                  </div>
+                  <div class="iso-card">
+                    <h4>Usability & Accessibility</h4>
+                    <p>Intuitive user interface, mobile responsiveness, dark/light theme, and clear navigation.</p>
+                    <span class="score-badge">4.92 / 5.0 (Excellent)</span>
+                  </div>
+                  <div class="iso-card">
+                    <h4>Security & Privacy</h4>
+                    <p>Role-based access control, confidential blotter filing, and RA 10173 compliance.</p>
+                    <span class="score-badge">4.98 / 5.0 (Excellent)</span>
+                  </div>
+                  <div class="iso-card">
+                    <h4>Performance Efficiency</h4>
+                    <p>Sub-second UI response, instant search/filter, and fast document generation.</p>
+                    <span class="score-badge">4.90 / 5.0 (Excellent)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 8: DATA PRIVACY STATEMENT ================= -->
+        <section id="tab-privacy" class="tab-pane">
+          <div class="card doc-card">
+            <div class="card-header">
+              <h2><i data-lucide="shield-check"></i> Data Privacy Act of 2012 (Republic Act No. 10173) Compliance</h2>
+            </div>
+            <div class="card-body privacy-body">
+              <p>In strict adherence to <strong>Republic Act No. 10173</strong>, also known as the <em>Data Privacy Act
+                  of 2012</em>, the Barangay Governance Ecosystem of Brgy. Mercedes is committed to maintaining the
+                confidentiality, integrity, and security of all personal and sensitive information gathered from
+                residents.</p>
+
+              <div class="privacy-rules-grid">
+                <div class="privacy-rule">
+                  <div class="rule-icon"><i data-lucide="lock"></i></div>
+                  <div>
+                    <h4>1. Data Minimization & Consent</h4>
+                    <p>Personal details (names, contact info, household composition) are collected exclusively for
+                      official barangay service delivery with resident consent.</p>
+                  </div>
+                </div>
+
+                <div class="privacy-rule">
+                  <div class="rule-icon"><i data-lucide="key"></i></div>
+                  <div>
+                    <h4>2. Role-Based Access Control (RBAC)</h4>
+                    <p>Administrative records and sensitive blotter files are accessible strictly to authorized Barangay
+                      Personnel and Punong Barangay.</p>
+                  </div>
+                </div>
+
+                <div class="privacy-rule">
+                  <div class="rule-icon"><i data-lucide="eye-off"></i></div>
+                  <div>
+                    <h4>3. Confidential Blotter Protection</h4>
+                    <p>Complainants may request confidential status for sensitive incident reports to protect individual
+                      safety during Lupon proceedings.</p>
+                  </div>
+                </div>
+
+                <div class="privacy-rule">
+                  <div class="rule-icon"><i data-lucide="file-check-2"></i></div>
+                  <div>
+                    <h4>4. Auditability & Transparency</h4>
+                    <p>All system updates, clearance approvals, and data entries log automated timestamps for
+                      accountability and compliance auditing.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ADMIN COMMUNITY BUDGET MONITORING ================= -->
+        <section id="tab-budget-monitoring" class="tab-pane staff-admin-dashboard-content budget-monitoring-scroll">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title"><i data-lucide="bar-chart-3"></i> Community Budget Monitoring</h1>
+              <p class="page-subtitle">Track how many votes each proposed community project has accumulated and which priority items are leading the consultation.</p>
+            </div>
+            <span class="badge badge-info">Live community feedback</span>
+          </div>
+          <div id="budgetMonitoringBody" class="budget-monitoring-body"></div>
+          <button id="budgetMonitoringScrollBtn" class="budget-monitoring-scroll-btn hidden" type="button" aria-label="Scroll to bottom" title="Scroll to bottom">
+            <i data-lucide="chevrons-down"></i>
+          </button>
+        </section>
+
+        <!-- ================= ADMIN YOUTH & SKILLS REGISTRY MONITORING ================= -->
+        <section id="tab-youth-monitoring" class="tab-pane staff-admin-dashboard-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title"><i data-lucide="graduation-cap"></i> Youth &amp; Skills Registry</h1>
+              <p class="page-subtitle">Review all SK youth profile submissions, education backgrounds, employment status, and skills recorded by residents.</p>
+            </div>
+            <span class="badge badge-success">SK opportunity matching</span>
+          </div>
+          <div id="youthMonitoringBody" class="youth-monitoring-body"></div>
+        </section>
+
+        <!-- ================= RESIDENT COMMUNITY BUDGET VOTING ================= -->
+        <section id="tab-budget-voting" class="tab-pane resident-feature-pane">
+          <div class="page-header"><div><h1 class="page-title"><i data-lucide="vote"></i> Participatory Budgeting</h1><p class="page-subtitle">Verified residents can prioritize proposed projects and send planning feedback.</p></div><span class="badge badge-success">One vote per project</span></div>
+          <div id="budgetProposalList" class="resident-feature-grid"></div>
+        </section>
+
+        <!-- ================= RESIDENT YOUTH REGISTRY ================= -->
+        <section id="tab-youth-registry" class="tab-pane resident-feature-pane">
+          <div class="page-header"><div><h1 class="page-title"><i data-lucide="graduation-cap"></i> SK Youth &amp; Skills Registry</h1><p class="page-subtitle">Ages 15 to 30 can record education, employment, and vocational skills for SK opportunities.</p></div></div>
+          <div class="card"><div class="card-body">
+            <form id="youthRegistryForm" class="form-grid">
+              <div class="form-group"><label class="form-label" for="youthEducationInput">Education status *</label><select id="youthEducationInput" class="form-select" required><option value="">Select status</option><option>Junior High School</option><option>Senior High School</option><option>College / University</option><option>Technical-Vocational Training</option><option>Graduate</option><option>Not currently studying</option></select></div>
+              <div class="form-group"><label class="form-label" for="youthEmploymentInput">Employment status *</label><select id="youthEmploymentInput" class="form-select" required><option value="">Select status</option><option>Student</option><option>Employed</option><option>Self-employed</option><option>Looking for work</option><option>Not currently working</option></select></div>
+              <div class="form-group full-width"><label class="form-label" for="youthSkillsInput">Skills and certifications *</label><textarea id="youthSkillsInput" class="form-textarea" rows="4" placeholder="Example: welding, caregiving, computer repair, bookkeeping" required></textarea></div>
+              <label class="checkbox-label full-width"><input type="checkbox" id="youthOpportunityConsent" required><span class="chk-box"></span> Allow SK to contact me about training, scholarships, or emergency employment.</label>
+              <div class="form-group full-width"><button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save Youth Profile</button><span id="youthRegistryStatus" class="form-help-text"></span></div>
+            </form>
+          </div></div>
+        </section>
+
+        <!-- ================= RESIDENT BUSINESS PORTAL ================= -->
+        <section id="tab-business-portal" class="tab-pane resident-feature-pane">
+          <div class="page-header"><div><h1 class="page-title"><i data-lucide="store"></i> Business Permit Endorsement</h1><p class="page-subtitle">Submit a micro-business endorsement request and track barangay-to-city hall processing.</p></div></div>
+          <div class="card"><div class="card-header"><h3><i data-lucide="file-up"></i> New Business Clearance Application</h3></div><div class="card-body">
+            <form id="businessPermitForm" class="form-grid">
+              <div class="form-group"><label class="form-label" for="businessNameInput">Business name *</label><input id="businessNameInput" class="form-input" required placeholder="Example: Mercedes Sari-Sari Store"></div>
+              <div class="form-group"><label class="form-label" for="businessTypeInput">Business type *</label><input id="businessTypeInput" class="form-input" required placeholder="Retail, food vending, services"></div>
+              <div class="form-group full-width"><label class="form-label" for="businessAddressInput">Business address *</label><input id="businessAddressInput" class="form-input" required placeholder="House number, street, Purok"></div>
+              <div class="form-group"><label class="form-label" for="businessSanitaryPhotoInput">Sanitary compliance photo</label><input id="businessSanitaryPhotoInput" class="form-input" type="file" accept="image/*"></div>
+              <div class="form-group"><label class="form-label" for="businessStructuralPhotoInput">Structural compliance photo</label><input id="businessStructuralPhotoInput" class="form-input" type="file" accept="image/*"></div>
+              <p class="form-help-text full-width">Photos are recorded by filename for this local portal and can be reviewed by barangay staff before city hall endorsement.</p>
+              <div class="form-group full-width"><button class="btn btn-primary" type="submit"><i data-lucide="send"></i> Submit for Endorsement</button></div>
+            </form>
+            <button id="approveAllBusinessBtn" class="hidden" type="button"></button>
+            <div id="businessApplicationList" class="business-application-list"></div>
+          </div></div>
+        </section>
+
+        <!-- ================= RESIDENT PUBLIC LEDGER ================= -->
+        <section id="tab-public-ledger" class="tab-pane resident-feature-pane">
+          <div class="page-header"><div><h1 class="page-title"><i data-lucide="landmark"></i> Transparent Public Ledger</h1><p class="page-subtitle">Read passed ordinances, executive orders, and budget project progress published by the barangay.</p></div><span class="badge badge-info">Public record</span></div>
+          <div id="publicLedgerList" class="public-ledger-list"></div>
+        </section>
+
+        <!-- ================= TAB 9: MY PROFILE ================= -->
+        <section id="tab-profile" class="tab-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title"><i data-lucide="user-circle" class="text-emerald"></i> My Profile</h1>
+              <p class="page-subtitle">Your digital resident identity, transactions, and official interactions.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" id="editProfileBtn" type="button">
+                <i data-lucide="user-pen"></i> Edit Profile
+              </button>
+              <button class="btn btn-primary" id="changePasswordBtn" type="button">
+                <i data-lucide="key-round"></i> Change Password
+              </button>
+            </div>
+          </div>
+          <div class="card doc-card profile-scroll-card">
+            <div class="card-body profile-scroll-body" id="profileBody">
+       <div class="hidden">
+         <div id="profileAvatar"></div>
+         <div id="residentQrCode"></div>
+         <button id="downloadResidentQrBtn" type="button"></button>
+         <form id="residentNotificationSettingsForm"></form>
+       </div>
+     </div>
+          </div>
+        </section>
+
+        <!-- ================= ADMIN RELIEF DISTRIBUTION ================= -->
+        <section id="tab-relief-distribution" class="tab-pane staff-admin-dashboard-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Relief &amp; Subsidy Distribution</h1>
+              <p class="page-subtitle">Scan the resident's Digital QR ID to record their claim and prevent duplicates.</p>
+            </div>
+            <span class="badge badge-success"><i data-lucide="shield-check"></i> Duplicate protection active</span>
+          </div>
+          <div class="relief-dashboard-grid">
+            <div class="card relief-scan-card">
+              <div class="card-header"><h2><i data-lucide="scan-line"></i> Scan Digital QR ID</h2></div>
+              <div class="card-body">
+                <form id="reliefClaimForm" class="relief-scan-form">
+                  <label class="form-label" for="reliefQrInput">Resident Digital QR ID or Resident ID</label>
+                  <textarea id="reliefQrInput" class="form-textarea" rows="3" placeholder="Scan the resident's Digital QR ID or enter their Resident ID" required></textarea>
+                  <label class="form-label" for="reliefProgramInput">Distribution program</label>
+                  <input id="reliefProgramInput" class="form-input" value="Emergency Food Pack" required>
+                  <div class="relief-action-row">
+                    <button class="btn btn-primary" type="submit"><i data-lucide="check-circle-2"></i> Validate Claim</button>
+                    <input id="reliefQrImageInput" type="file" accept="image/*" capture="environment" class="hidden">
+                    <button id="reliefQrCameraBtn" class="btn btn-secondary" type="button"><i data-lucide="camera"></i> Scan with Camera</button>
+                    <button id="reliefQrScanBtn" class="btn btn-secondary" type="button"><i data-lucide="image"></i> Choose QR Image</button>
+                  </div>
+                </form>
+                <div id="reliefQrCameraPanel" class="relief-camera-panel hidden">
+                  <video id="reliefQrVideo" class="relief-camera-video" autoplay muted playsinline></video>
+                  <div class="relief-camera-controls">
+                    <p id="reliefCameraStatus" role="status" aria-live="polite">Center the resident's Digital QR ID in the camera and hold steady.</p>
+                    <button id="stopReliefQrCameraBtn" class="btn btn-secondary btn-sm" type="button"><i data-lucide="video-off"></i> Stop Camera</button>
+                  </div>
+                </div>
+                <p class="form-help-text">Camera access requires permission. The video is processed on this device and is not uploaded.</p>
+                <div id="reliefClaimResult" class="relief-claim-result" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="card relief-ledger-card">
+              <div class="card-header"><h2><i data-lucide="clipboard-list"></i> Distribution Ledger</h2><span class="badge badge-secondary" id="reliefClaimCount">0 claims</span></div>
+              <div class="card-body"><div id="reliefClaimLedger" class="relief-ledger"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 9: GIS BARANGAY MERCEDES MAP ================= -->
+        <section id="tab-map" class="tab-pane resident-feature-pane">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title"><i data-lucide="map-pin" class="text-emerald"></i> GIS Barangay Map — Brgy.
+                Mercedes</h1>
+              <p class="page-subtitle">Explore landmarks, Purok demographics, and reported incidents across Barangay Mercedes.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" id="recenterMapBtn">
+                <i data-lucide="crosshair"></i> Recenter Map
+              </button>
+            </div>
+          </div>
+
+          <!-- Map Dashboard Wrapper -->
+          <div class="map-dashboard-container">
+            <!-- Map Top Control Bar -->
+            <div class="map-control-bar">
+              <div class="map-view-modes">
+                <span class="map-control-label"><i data-lucide="layers"></i> View Mode:</span>
+                <button class="map-mode-btn active" data-map-mode="street">
+                  <i data-lucide="map"></i> Street Map
+                </button>
+                <button class="map-mode-btn" data-map-mode="satellite">
+                  <i data-lucide="globe"></i> Satellite Hybrid
+                </button>
+              </div>
+
+              <div class="map-layer-filters">
+                <span class="map-control-label"><i data-lucide="filter"></i> Active Layers:</span>
+                <label class="map-filter-checkbox">
+                  <input type="checkbox" id="layerLandmarks">
+                  <span class="chk-box"></span> Landmarks
+                </label>
+                <label class="map-filter-checkbox">
+                  <input type="checkbox" id="layerPuroks">
+                  <span class="chk-box"></span> Purok Centroids
+                </label>
+                <label class="map-filter-checkbox">
+                  <input type="checkbox" id="layerBoundary">
+                  <span class="chk-box"></span> Barangay Boundary
+                </label>
+                <label class="map-filter-checkbox">
+                  <input type="checkbox" id="layerIncidents">
+                  <span class="chk-box"></span> Incidents & Blotters
+                </label>
+                <label class="map-filter-checkbox staff-admin-dashboard-content">
+                  <input type="checkbox" id="layerRiskDensity">
+                  <span class="chk-box"></span> Crime Density
+                </label>
+                <label class="map-filter-checkbox staff-admin-dashboard-content">
+                  <input type="checkbox" id="layerEvacuation">
+                  <span class="chk-box"></span> Evacuation Risk
+                </label>
+              </div>
+
+              <div class="map-quick-jump">
+                <select id="mapQuickFocusSelect" class="map-select">
+                  <option value="all">Focus: Whole Brgy. Mercedes</option>
+                  <optgroup label="Public Landmarks">
+                    <option value="hall">Barangay Hall & Plaza</option>
+                    <option value="court">Mercedes Covered Court</option>
+                    <option value="health">Barangay Health Center</option>
+                    <option value="ssu">SSU Capstone Field Station</option>
+                    <option value="port">Coastal Fisherfolk Dock</option>
+                    <option value="antiao-bridge-iii">Antiao Bridge III</option>
+                    <option value="yolo-bayside">Yolo Bayside</option>
+                    <option value="ssu-campus">Samar State University Mercedes Campus</option>
+                    <option value="kristine-stop-haus">Kristine's Stop haus</option>
+                    <option value="our-lady-ransom">Our Lady of Ransom Church</option>
+                    <option value="mcgi-catbalogan">MCGI Catbalogan</option>
+                    <option value="huraw-lodge">Mt. Huraw Lodge No.98 Masonic Temple</option>
+                    <option value="andoks">Andoks</option>
+                    <option value="barangay-hall">Mercedes Barangay Hall</option>
+                    <option value="central-school">Catbalogan V Central Elementary School</option>
+                    <option value="rusi-catbalogan">RUSI Catbalogan</option>
+                    <option value="tanking-mega-steel">Tanking Mega Steel</option>
+                    <option value="san-miguel-dealer">Western Samar San Miguel Beer Authorized Dealer</option>
+                  </optgroup>
+                  <optgroup label="Purok Zones">
+                    <option value="purok1">Purok 1 Zone</option>
+                    <option value="purok2">Purok 2 Zone</option>
+                    <option value="purok3">Purok 3 Zone</option>
+                    <option value="purok4">Purok 4 Zone</option>
+                    <option value="purok5">Purok 5 Zone</option>
+                    <option value="purok6">Purok 6 Zone</option>
+                    <option value="purok7">Purok 7 Zone</option>
+                    <option value="purok8">Purok 8 Zone</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+
+            <!-- Map Layout -->
+            <div class="map-content-grid">
+              <div class="map-view-shell">
+                <div id="mercedesMap" class="map-view-canvas"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODALS & DRAWERS ================= -->
+
+  <!-- Modal 1: Add/Edit Resident -->
+  <div id="residentModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="residentModalTitle">Register Resident</h3>
+     <span style="font-size: 0.8rem; color: var(--text-muted); margin-right: 1rem;">ID: <strong id="modalAssignedResidentId" class="badge badge-primary">Not assigned</strong></span><span style="display:none;" id="dummyTitle"><i data-lucide="user-plus"></i> Add Resident Information</h3>
+        <button class="modal-close" id="closeResidentModalBtn">&times;</button>
+      </div>
+      <form id="residentForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Username *</label>
+              <input type="text" id="regResUsername" class="form-input" placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="resFirstName">First Name *</label>
+              <input type="text" id="resFirstName" class="form-input" autocomplete="given-name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="resMiddleName">Middle Name</label>
+              <input type="text" id="resMiddleName" class="form-input" autocomplete="additional-name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="resLastName">Last Name *</label>
+              <input type="text" id="resLastName" class="form-input" autocomplete="family-name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Purok *</label>
+              <select id="resPurok" class="form-select" required>
+                <option value="Purok 1">Purok 1</option>
+                <option value="Purok 2">Purok 2</option>
+                <option value="Purok 3">Purok 3</option>
+                <option value="Purok 4">Purok 4</option>
+                <option value="Purok 5">Purok 5</option>
+                <option value="Purok 6">Purok 6</option>
+                <option value="Purok 7">Purok 7</option>
+                <option value="Purok 8">Purok 8</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Household No. *</label>
+              <input type="text" id="resHouseholdNo" class="form-input" placeholder="Enter Household Number" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Date of Birth *</label>
+              <input type="date" id="resDob" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Gender *</label>
+              <select id="resGender" class="form-select" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Civil Status</label>
+              <select id="resCivilStatus" class="form-select">
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Widowed">Widowed</option>
+                <option value="Separated">Separated</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Contact Phone</label>
+              <input type="tel" id="resContact" class="form-input" placeholder="09XX-XXX-XXXX">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Occupation</label>
+              <input type="text" id="resOccupation" class="form-input" placeholder="Enter Occupation / Profession">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Voter Status</label>
+              <select id="resVoterStatus" class="form-select">
+                <option value="Registered Voter">Registered Voter</option>
+                <option value="Non-Voter">Non-Voter</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Sector Tagging (Select applicable)</label>
+              <div class="checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="tagSenior"> Senior Citizen (60+)
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="tagPwd"> Person with Disability (PWD)
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="tagSoloParent"> Solo Parent
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="tagHeadOfFamily"> Head of Family
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="tagYouth"> Youth / SK Sector
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelResidentModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> DONE</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: View Resident Profile Details -->
+  <div id="viewResidentModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i data-lucide="user-check"></i> Resident Information Profile</h3>
+        <button class="modal-close" id="closeViewResidentBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="viewResidentBody">
+        <!-- Injected via JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger hidden" id="deleteResidentBtn" type="button"><i data-lucide="trash-2"></i> Remove Resident Record</button>
+        <button class="btn btn-secondary" id="closeViewResidentFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Account Profile -->
+  <div id="editProfileModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="editProfileTitle"><i data-lucide="user-pen"></i> Edit Profile</h3>
+        <button class="modal-close" id="closeEditProfileBtn" type="button">&times;</button>
+      </div>
+      <form id="editProfileForm">
+        <div class="modal-body">
+          <div class="profile-picture-picker">
+            <div class="avatar-circle avatar-lg" id="profilePicturePreview">RU</div>
+            <div>
+              <label class="form-label" for="profilePictureInput">Profile Picture</label>
+              <input type="file" id="profilePictureInput" class="form-input" accept="image/png,image/jpeg,image/webp">
+              <small class="form-help-text">Choose a PNG, JPG, or WebP image.</small>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="editProfileFirstName">First Name *</label>
+              <input type="text" id="editProfileFirstName" class="form-input" autocomplete="given-name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editProfileMiddleName">Middle Name</label>
+              <input type="text" id="editProfileMiddleName" class="form-input" autocomplete="additional-name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editProfileLastName">Last Name *</label>
+              <input type="text" id="editProfileLastName" class="form-input" autocomplete="family-name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editProfileContact">Contact Phone</label>
+              <input type="tel" id="editProfileContact" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editProfileEmail">Email Address</label>
+              <input type="email" id="editProfileEmail" class="form-input">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="editProfileOccupation">Occupation / Profession</label>
+              <input type="text" id="editProfileOccupation" class="form-input">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="cancelEditProfileBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Change Account Password -->
+  <div id="changePasswordModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i data-lucide="key-round"></i> Change Password</h3>
+        <button class="modal-close" id="closeChangePasswordBtn" type="button">&times;</button>
+      </div>
+      <form id="changePasswordForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="currentPasswordInput">Current Password *</label>
+            <input type="password" id="currentPasswordInput" class="form-input" required autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPasswordInput">New Password *</label>
+            <input type="password" id="newPasswordInput" class="form-input" required minlength="6" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPasswordInput">Confirm New Password *</label>
+            <input type="password" id="confirmPasswordInput" class="form-input" required minlength="6" autocomplete="new-password">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="cancelChangePasswordBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Request Document Clearance -->
+  <div id="docRequestModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i data-lucide="file-text"></i> Request Barangay Clearance or Certificate</h3>
+        <button class="modal-close" id="closeDocModalBtn">&times;</button>
+      </div>
+      <form id="docRequestForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="docFirstName">First Name *</label>
+              <input type="text" id="docFirstName" class="form-input" autocomplete="given-name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="docMiddleName">Middle Name</label>
+              <input type="text" id="docMiddleName" class="form-input" autocomplete="additional-name">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="docLastName">Last Name *</label>
+              <input type="text" id="docLastName" class="form-input" autocomplete="family-name" required>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Address *</label>
+              <input type="text" id="docAddressInput" class="form-input"
+                placeholder="House number, street, and zone or sitio" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Age *</label>
+              <input type="number" id="docAgeInput" class="form-input" min="0" max="120" placeholder="Enter age"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Date of Birth *</label>
+              <input type="date" id="docDobInput" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Civil Status *</label>
+              <select id="docCivilStatusSelect" class="form-select" required>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Widowed">Widowed</option>
+                <option value="Separated">Separated</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nationality *</label>
+              <input type="text" id="docNationalityInput" class="form-input" placeholder="Enter nationality" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Document Type *</label>
+              <select id="docTypeSelect" class="form-select" required>
+                <option value="Barangay Clearance">Barangay Clearance</option>
+                <option value="Certificate of Indigency">Certificate of Indigency</option>
+                <option value="Certificate of Residency">Certificate of Residency</option>
+                <option value="First Time Jobseeker Certificate">First Time Jobseeker Certificate (RA 11261)</option>
+                <option value="Barangay Business Permit Recommendation">Barangay Business Clearance</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Purpose of Request *</label>
+              <input type="text" id="docPurposeInput" class="form-input" placeholder="Enter purpose of request"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Valid Government ID Details</label>
+              <input type="text" id="docGovernmentIdInput" class="form-input"
+                placeholder="ID type and number, if requested">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Urgency Level</label>
+              <select id="docUrgencySelect" class="form-select">
+                <option value="Standard">Standard Processing (1-2 days)</option>
+                <option value="Rush">Rush (Same Day)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelDocModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="send"></i> Submit Clearance Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Request Blotter Entry -->
+  <div id="incidentRequestModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="incidentModalTitle"><i data-lucide="scale"></i> Request Blotter Entry</h3>
+        <button class="modal-close" id="closeIncidentModalBtn" type="button">&times;</button>
+      </div>
+      <form id="incidentRequestForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" for="incidentCategoryInput">Incident Category *</label>
+              <input type="text" id="incidentCategoryInput" class="form-input" placeholder="e.g. Noise complaint, dispute, lost item" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="incidentPurokSelect">Location *</label>
+              <select id="incidentPurokSelect" class="form-select" required>
+                <option value="Purok 1">Purok 1</option>
+                <option value="Purok 2">Purok 2</option>
+                <option value="Purok 3">Purok 3</option>
+                <option value="Purok 4">Purok 4</option>
+                <option value="Purok 5">Purok 5</option>
+                <option value="Purok 6">Purok 6</option>
+                <option value="Purok 7">Purok 7</option>
+                <option value="Purok 8">Purok 8</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="incidentRespondentFullName">Respondent Full Name *</label>
+              <input type="text" id="incidentRespondentFullName" class="form-input" autocomplete="name" required>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="incidentDescriptionInput">Incident Details *</label>
+              <textarea id="incidentDescriptionInput" class="form-textarea" rows="5" placeholder="Describe what happened, including relevant date and time." required></textarea>
+            </div>
+            <div class="form-group full-width incident-location-tools">
+              <div class="form-label-row">
+                <label class="form-label" for="useIncidentLocationBtn">Pinpoint Location</label>
+                <div class="incident-location-actions">
+                  <button type="button" class="btn btn-secondary" id="pinIncidentMapBtn">
+                    <i data-lucide="map-pin"></i> Pin on Map
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="useIncidentLocationBtn">
+                    <i data-lucide="crosshair"></i> Use GPS
+                  </button>
+                </div>
+              </div>
+              <p class="form-help-text" id="incidentLocationStatus" role="status" aria-live="polite">Optional. Allow location access to attach your current GPS position. It will only be included if you submit the report.</p>
+              <input type="hidden" id="incidentLatitudeInput">
+              <input type="hidden" id="incidentLongitudeInput">
+            </div>
+            <div class="form-group full-width" id="incidentStatusGroup" style="display: none;">
+              <label class="form-label" for="incidentStatusSelect">Report Status *</label>
+              <select id="incidentStatusSelect" class="form-select">
+                <option value="Pending Review">Pending Review</option>
+                <option value="Under Investigation">Under Investigation</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Dismissed">Dismissed</option>
+              </select>
+            </div>
+            <label class="checkbox-label full-width">
+              <input type="checkbox" id="incidentConfidentialInput">
+              <span class="chk-box"></span> File anonymously to the Lupon Tagapamayapa (RA 10173)
+            </label>
+            <p class="form-help-text full-width privacy-toggle-note">When enabled, your identity is protected from other residents and marked confidential for authorized Lupon review.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelIncidentModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="incidentSubmitBtn"><i data-lucide="send"></i> Submit Blotter Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Official Certificate Printable View -->
+  <div id="printCertificateModal" class="modal-overlay hidden">
+    <div class="modal-container print-modal-container">
+      <div class="modal-header no-print">
+        <h3><i data-lucide="printer"></i> Official Certificate Live Preview</h3>
+        <div class="header-action-buttons">
+          <button class="btn btn-emerald" id="triggerPrintBtn"><i data-lucide="printer"></i> Print Document Now</button>
+          <button class="modal-close" id="closePrintModalBtn">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal-body printable-area-body">
+        <!-- CERTIFICATE TEMPLATE START -->
+        <div class="barangay-certificate-paper" id="certificatePaper">
+
+          <!-- Header Branding & Seals -->
+          <div class="cert-header">
+            <div class="cert-seal left-seal">
+              <img src="/assets/mercedes-seal-light.webp" alt="Barangay Mercedes official seal">
+            </div>
+            <div class="cert-header-text">
+              <div class="republic-text">Republic of the Philippines</div>
+              <div class="province-text">Province of Samar • City of Catbalogan</div>
+              <div class="barangay-title-header">BARANGAY MERCEDES</div>
+              <div class="office-sub">OFFICE OF THE PUNONG BARANGAY</div>
+            </div>
+            <div class="cert-seal-spacer" aria-hidden="true"></div>
+          </div>
+
+          <hr class="cert-divider">
+          <hr class="cert-divider-thin">
+
+          <!-- Certificate Document Title -->
+          <div class="cert-document-title" id="certDocTitle">BARANGAY CLEARANCE</div>
+
+          <!-- Document Body Content -->
+          <div class="cert-body">
+            <p class="cert-salutation">TO WHOM IT MAY CONCERN:</p>
+
+            <p class="cert-paragraph">
+              THIS IS TO CERTIFY that <strong id="certResidentName" class="cert-highlight">[RESIDENT NAME]</strong>,
+              aged <span id="certAge">[Age]</span>, born on <span id="certDateOfBirth">[Date of Birth]</span>,
+              nationality <span id="certNationality">[Nationality]</span>, civil status
+              <span id="certCivilStatus">[Status]</span>, is a bona fide resident of
+              <strong><span id="certPurok">[Purok]</span>, Barangay Mercedes, Catbalogan City, Samar</strong>.
+            </p>
+
+            <p class="cert-paragraph">
+              THIS IS TO FURTHER CERTIFY that according to the peace and order records of this Barangay, the above-named
+              person is known to be of good moral character, a law-abiding citizen, and has <strong>NO DEROGATORY
+                RECORD</strong> or pending criminal case on file before the Barangay Lupon Tagapamayapa.
+            </p>
+
+            <p class="cert-paragraph">
+              THIS CERTIFICATION / CLEARANCE is being issued upon the request of the interested party for the purpose
+              of:
+            </p>
+
+            <div class="cert-purpose-box" id="certPurposeText">
+              "FOR EMPLOYMENT PURPOSES"
+            </div>
+
+            <p class="cert-paragraph">
+              GIVEN AND ISSUED this <strong id="certDay">14th</strong> day of <strong id="certMonthYear">August
+                2026</strong> at the Office of the Punong Barangay, Barangay Mercedes, Catbalogan City, Samar,
+              Philippines.
+            </p>
+          </div>
+
+          <!-- Certificate Footer Signatures -->
+          <div class="cert-footer-grid">
+            <div class="applicant-specimen-box">
+              <div class="thumb-box">Right Thumbmark</div>
+              <div class="specimen-line">Applicant Signature</div>
+            </div>
+
+            <div class="official-signature-block">
+              <div class="official-name">HON. PUNONG BARANGAY</div>
+              <div class="official-title">Punong Barangay</div>
+              <div class="official-sub">Brgy. Mercedes, Catbalogan City</div>
+            </div>
+          </div>
+
+          <!-- Official Seals & Control Strip -->
+          <div class="cert-control-strip">
+            <div class="control-col">
+              <div>Control No: <strong id="certControlNo">BMC-2026-0041</strong></div>
+              <div>OR No: <strong id="certOrNo">OR-981245</strong></div>
+              <div>Doc Fee: <strong id="certFee">₱50.00 (Paid)</strong></div>
+            </div>
+
+            <div class="qr-verify-box">
+              <div class="qr-code-placeholder" id="certificateQrCode" aria-label="Certificate verification QR code"></div>
+              <div class="qr-sub">Official Digital QR Verification Code</div>
+            </div>
+          </div>
+
+          <img class="cert-watermark" src="/assets/mercedes-watermark.webp" alt="" aria-hidden="true">
+
+        </div>
+        <!-- CERTIFICATE TEMPLATE END -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Post Announcement -->
+  <div id="announceModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="announceModalTitle"><i data-lucide="megaphone"></i> Post Community Bulletin</h3>
+        <button class="modal-close" id="closeAnnounceModalBtn">&times;</button>
+      </div>
+      <form id="announceForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Announcement Title *</label>
+              <input type="text" id="annTitle" class="form-input" placeholder="Enter Announcement Title" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select id="annCategory" class="form-select" required>
+                <option value="Urgent Alert">🔴 Urgent Alert</option>
+                <option value="Health & Medical">💚 Health & Medical</option>
+                <option value="Financial / Ayuda">🔵 Financial Aid / Ayuda</option>
+                <option value="Disaster / Weather">🌧️ Disaster & Weather</option>
+                <option value="Youth & SK">⚽ Youth & SK</option>
+                <option value="Assembly">📢 Barangay Assembly</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="annOtherCategoryGroup">
+              <label class="form-label" for="annOtherCategory">Specify Your Choice *</label>
+              <input type="text" id="annOtherCategory" class="form-input" placeholder="Enter your category">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="annTarget">Target Location / Purok *</label>
+              <select id="annTarget" class="form-select" required>
+                <option value="" disabled selected>Select a Purok</option>
+                <option value="Purok 1">Purok 1</option>
+                <option value="Purok 2">Purok 2</option>
+                <option value="Purok 3">Purok 3</option>
+                <option value="Purok 4">Purok 4</option>
+                <option value="Purok 5">Purok 5</option>
+                <option value="Purok 6">Purok 6</option>
+                <option value="Purok 7">Purok 7</option>
+                <option value="Purok 8">Purok 8</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label">Announcement Content *</label>
+              <textarea id="annContent" class="form-textarea" rows="4"
+                placeholder="Write full details, schedules, requirements..." required></textarea>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="checkbox-label">
+                <input type="checkbox" id="annPinned"> Pin Announcement to Top of Bulletin Feed
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelAnnounceModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitAnnouncementBtn"><i data-lucide="send"></i> Broadcast Bulletin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7: Registration & Login Panel for Residents and Staff -->
+  <div id="authModal" class="modal-overlay hidden">
+    <div class="modal-container auth-modal-container">
+      <div class="modal-header auth-header">
+        <div class="auth-header-title">
+          <h3><i data-lucide="shield-check"></i> Barangay Portal Access</h3>
+          <p>Sign in or register your account for Brgy. Mercedes Governance System</p>
+        </div>
+        <button class="modal-close" id="closeAuthModalBtn">&times;</button>
+      </div>
+
+      <!-- Auth Main Navigation Tabs: Login vs Register -->
+      <div class="auth-tab-bar">
+        <button id="authTabLogin" class="auth-tab-btn active" data-auth-tab="login">
+          <i data-lucide="log-in"></i> Sign In (Login)
+        </button>
+        <button id="authTabRegister" class="auth-tab-btn" data-auth-tab="register">
+          <i data-lucide="user-plus"></i> Create Account (Register)
+        </button>
+      </div>
+
+      <div class="auth-modal-body">
+
+        <!-- ================= PANEL 1: RESIDENT LOGIN ================= -->
+        <div id="authPanelResidentLogin" class="auth-panel">
+          <div id="modalLoginErrorAlert" class="auth-error-banner hidden" role="alert">
+            <i data-lucide="user-round-x"></i>
+            <div>
+              <strong>Account Not Found</strong>
+              <span id="modalLoginErrorMsg">No registered resident account matches your details.</span>
+              <button type="button" class="auth-error-action" id="modalLoginErrorRegisterBtn">Create a resident account</button>
+            </div>
+          </div>
+          <form id="residentLoginForm">
+            <div class="form-group margin-bottom-md">
+              <label class="form-label">Resident ID / Contact / Name *</label>
+              <div class="input-icon-wrapper">
+                <i data-lucide="credit-card" class="input-icon"></i>
+                <input type="text" id="resLoginId" class="form-input with-icon"
+                  placeholder="Enter Resident ID or Mobile Number" required>
+              </div>
+            </div>
+
+            <div class="form-group margin-bottom-md">
+              <label class="form-label">Password *</label>
+              <div class="input-icon-wrapper password-input-wrapper">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="resLoginPass" class="form-input with-icon" placeholder="••••••••" required>
+                <button type="button" class="password-toggle-btn" data-password-target="resLoginPass"
+                  aria-label="Show password" title="Show password"><i data-lucide="eye"></i></button>
+              </div>
+            </div>
+
+            <div class="form-row-space-between">
+              <label class="checkbox-label">
+                <input type="checkbox" id="resRememberMe" checked> Remember me
+              </label>
+              <a href="#" id="forgotResPassBtn" class="auth-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block margin-top-lg">
+              <i data-lucide="log-in"></i> Sign In to Resident Portal
+            </button>
+          </form>
+
+          <div class="auth-footer-prompt">
+            <span>Don't have a Barangay Resident account?</span>
+            <button type="button" class="btn-link-action" id="switchToResRegister">Register as Resident</button>
+          </div>
+        </div>
+
+        <!-- ================= PANEL 2: STAFF LOGIN ================= -->
+        <div id="authPanelStaffLogin" class="auth-panel hidden">
+          <div class="staff-default-box">
+            <div class="staff-box-header">
+              <i data-lucide="shield-check"></i>
+              <span>Official Staff Console Access</span>
+            </div>
+            <div class="staff-box-body">
+              Use staff credentials provided by the system administrator.
+            </div>
+          </div>
+
+          <form id="staffLoginForm">
+            <div class="form-group margin-bottom-md">
+              <label class="form-label">Official Staff Email / ID *</label>
+              <div class="input-icon-wrapper">
+                <i data-lucide="mail" class="input-icon"></i>
+                <input type="text" id="staffLoginEmail" class="form-input with-icon" placeholder="admin@mercedes.gov.ph"
+                  required>
+              </div>
+            </div>
+
+            <div class="form-group margin-bottom-md">
+              <label class="form-label">Official Position / Role *</label>
+              <select id="staffLoginPosition" class="form-select" required>
+                <option value="Punong Barangay">Hon. Punong Barangay (Barangay Captain)</option>
+                <option value="Barangay Secretary">Barangay Secretary</option>
+                <option value="Barangay Treasurer">Barangay Treasurer</option>
+                <option value="SK Chairman">SK Chairman</option>
+                <option value="Barangay Kagawad">Barangay Kagawad</option>
+              </select>
+            </div>
+
+            <div class="form-group margin-bottom-md">
+              <label class="form-label">Security Access Code / Password *</label>
+              <div class="input-icon-wrapper">
+                <i data-lucide="shield-alert" class="input-icon"></i>
+                <input type="password" id="staffLoginPass" class="form-input with-icon" placeholder="••••••••" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block margin-top-lg">
+              <i data-lucide="shield-check"></i> Sign In to Staff Console
+            </button>
+          </form>
+        </div>
+
+
+        <div id="authPanelResidentRegister" class="auth-panel hidden">
+          <div class="demo-account-banner"
+            style="border-style: solid; background: rgba(16, 185, 129, 0.1); border-color: var(--primary-600); margin-bottom: 1.25rem;">
+            <div class="demo-banner-info" style="margin-bottom: 0;">
+              <i data-lucide="user-plus" style="font-size: 1.2rem; color: var(--primary-600);"></i>
+              <span style="font-size: 0.82rem; font-weight: 600;"><strong>Resident Registration Required</strong>:
+                Welcome to Brgy. Mercedes! Please register your account below to access digital services.</span>
+            </div>
+          </div>
+
+          <form id="residentRegisterForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="regResFirstName">First Name *</label>
+                <input type="text" id="regResFirstName" class="form-input" autocomplete="given-name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regResMiddleName">Middle Name</label>
+                <input type="text" id="regResMiddleName" class="form-input" autocomplete="additional-name">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regResLastName">Last Name *</label>
+                <input type="text" id="regResLastName" class="form-input" autocomplete="family-name" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Purok Residence *</label>
+                <select id="regResPurok" class="form-select" required>
+                  <option value="Purok 1">Purok 1</option>
+                  <option value="Purok 2">Purok 2</option>
+                  <option value="Purok 3" selected>Purok 3</option>
+                  <option value="Purok 4">Purok 4</option>
+                  <option value="Purok 5">Purok 5</option>
+                  <option value="Purok 6">Purok 6</option>
+                  <option value="Purok 7">Purok 7</option>
+                  <option value="Purok 8">Purok 8</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width residency-id-section">
+                <h3 class="residency-id-title">Residency Verification</h3>
+                <p class="form-help-text">Choose your ID and upload a clear photo showing your name; include the side with your address if it is separate. Also take a selfie while holding the same original ID beside your face, with its front visible. If automatic text reading cannot confirm your address, you can still submit; staff will verify it before approving your account. Staff manually review the ID and selfie before approval; the system does not compare faces. Review images are accessible only to staff and are deleted after the review decision.</p>
+                <div class="residency-id-fields">
+                  <div class="form-group">
+                    <label class="form-label" for="regResIdType">Type of ID *</label>
+                    <select id="regResIdType" class="form-select" data-resident-id-type required>
+                      <option value="" selected disabled>Select ID type</option>
+                      <option value="national_id">Philippine National ID (PhilID / ePhilID)</option>
+                      <option value="passport">Philippine Passport</option>
+                      <option value="drivers_license">Driver's License</option>
+                      <option value="umid">UMID</option>
+                      <option value="sss_id">SSS ID</option>
+                      <option value="gsis_id">GSIS ID</option>
+                      <option value="philhealth_id">PhilHealth ID</option>
+                      <option value="postal_id">Postal ID</option>
+                      <option value="prc_id">PRC ID</option>
+                      <option value="voters_id">Voter's ID / COMELEC Certificate</option>
+                      <option value="senior_id">Senior Citizen ID</option>
+                      <option value="pwd_id">PWD ID</option>
+                      <option value="solo_parent_id">Solo Parent ID</option>
+                      <option value="barangay_id">Barangay ID / Residency Certificate</option>
+                      <option value="other">Other official ID</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="regResIdNumber">ID Number (if shown)</label>
+                    <input type="text" id="regResIdNumber" class="form-input" data-resident-id-number
+                      maxlength="80" autocomplete="off" placeholder="Enter the number printed on your ID">
+                    <p class="form-help-text" data-resident-id-number-status role="status" aria-live="polite">
+                      The front photo is read in your browser. Check the detected number; you can edit it.
+                    </p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="regResIdFront">Front photo of ID *</label>
+                    <input type="file" id="regResIdFront" class="form-input residency-id-file"
+                      data-resident-id-front accept="image/jpeg,image/png,image/webp" capture="environment" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="regResIdBack">Back photo (if address is on the back)</label>
+                    <input type="file" id="regResIdBack" class="form-input residency-id-file"
+                      data-resident-id-back accept="image/jpeg,image/png,image/webp" capture="environment">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="regResFaceSelfie">Selfie holding your ID *</label>
+                    <input type="file" id="regResFaceSelfie" class="form-input residency-id-file"
+                      data-resident-face-selfie accept="image/jpeg,image/png,image/webp" capture="user" required>
+                  </div>
+                </div>
+                <label class="checkbox-label full-width">
+                  <input type="checkbox" data-resident-review-consent required>
+                  <span>I consent to staff reviewing my ID photos and selfie holding the ID. I understand the review images will be accessible only to staff and deleted after the staff decision.</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Date of Birth *</label>
+                <input type="date" id="regResDob" class="form-input" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Gender *</label>
+                <select id="regResGender" class="form-select" required>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Civil Status *</label>
+                <select id="regResCivil" class="form-select" required>
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Widowed">Widowed</option>
+                  <option value="Separated">Separated</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Contact Mobile Number *</label>
+                <input type="tel" id="regResContact" class="form-input" placeholder="09XX-XXX-XXXX" required>
+              </div>
+
+              <div class="form-group full-width">
+                <div class="registration-email-verification">
+                  <div class="form-group">
+                    <label class="form-label" for="regResEmail">Email Address *</label>
+                    <div class="registration-code-input-row">
+                      <input type="email" id="regResEmail" class="form-input" placeholder="you@example.com" required
+                        data-registration-email
+                        maxlength="254" autocomplete="email">
+                      <button type="button" class="btn btn-secondary" data-registration-send>Send code</button>
+                    </div>
+                  </div>
+                  <div id="regEmailCodeGroup" class="form-group" data-registration-code-group>
+                    <label class="form-label" for="regEmailCode">6-digit email verification code *</label>
+                    <div class="registration-code-input-row">
+                      <input type="text" id="regEmailCode" class="form-input" inputmode="numeric"
+                        autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Send code first"
+                        data-registration-email-code disabled>
+                    </div>
+                  </div>
+                </div>
+                <p class="form-help-text">Verify that you own this email address before creating your resident account. Email verification does not replace barangay residency verification.</p>
+                <p id="regEmailCodeStatus" class="form-help-text" role="status" data-registration-code-status></p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Occupation / Profession</label>
+                <input type="text" id="regResOccupation" class="form-input" placeholder="Enter Occupation / Profession">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Catbalogan Voter Status *</label>
+                <select id="regResVoter" class="form-select" required>
+                  <option value="Registered Voter">Registered Voter (Brgy. Mercedes)</option>
+                  <option value="Non-Voter">Non-Voter / Transferring</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">Special Sector Affiliations (Check all that apply)</label>
+                <div class="sector-checkbox-grid">
+                  <label class="checkbox-pill"><input type="checkbox" name="regSector" value="Senior Citizen"> Senior
+                    Citizen</label>
+                  <label class="checkbox-pill"><input type="checkbox" name="regSector" value="PWD"> PWD (Differently
+                    Abled)</label>
+                  <label class="checkbox-pill"><input type="checkbox" name="regSector" value="Youth / SK"> Youth (15-30
+                    yrs)</label>
+                  <label class="checkbox-pill"><input type="checkbox" name="regSector" value="Solo Parent"> Solo
+                    Parent</label>
+                  <label class="checkbox-pill"><input type="checkbox" name="regSector" value="Household Head"> Household
+                    Head</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Account Password *</label>
+                <div class="password-input-wrapper">
+                  <input type="password" id="regResPass" class="form-input"
+                    placeholder="At least 6 characters, starts with a capital letter" required minlength="6"
+                    pattern="[A-Z][A-Za-z0-9]*" title="Use at least 6 letters or numbers and capitalize the first letter">
+                  <button type="button" class="password-toggle-btn" data-password-target="regResPass"
+                    aria-label="Show password" title="Show password"><i data-lucide="eye"></i></button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Confirm Password *</label>
+                <div class="password-input-wrapper">
+                  <input type="password" id="regResPassConfirm" class="form-input" placeholder="Re-enter password"
+                    required minlength="6" pattern="[A-Z][A-Za-z0-9]*"
+                    title="Use at least 6 letters or numbers and capitalize the first letter">
+                  <button type="button" class="password-toggle-btn" data-password-target="regResPassConfirm"
+                    aria-label="Show password" title="Show password"><i data-lucide="eye"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block margin-top-lg">
+              <i data-lucide="user-check"></i> <span class="resident-registration-submit-label">Register</span>
+            </button>
+          </form>
+
+          <div class="auth-footer-prompt">
+            <span>Already registered as a resident?</span>
+            <button type="button" class="btn-link-action" id="switchToResLogin">Sign In Here</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <button id="adminConsoleScrollBtn" class="admin-console-scroll-btn hidden" type="button" aria-label="Scroll to bottom" title="Scroll to bottom">
+    <i data-lucide="chevrons-down"></i>
+  </button>
+
+  <!-- Modal 9: Resident Password Reset -->
+  <div id="forgotPasswordModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i data-lucide="key-round"></i> Change New Password</h3>
+        <button class="modal-close" id="closeForgotPasswordBtn" type="button">&times;</button>
+      </div>
+      <form id="forgotPasswordForm">
+        <div class="modal-body">
+          <p class="form-help-text">Verify the phone number bound to your resident account before changing your password.</p>
+          <div class="form-group margin-bottom-md">
+            <label class="form-label" for="forgotPasswordIdentifier">Resident ID or Full Name *</label>
+            <input type="text" id="forgotPasswordIdentifier" class="form-input" required>
+          </div>
+          <div class="form-group margin-bottom-md">
+            <label class="form-label" for="forgotPasswordPhone">Bound Phone Number *</label>
+            <input type="tel" id="forgotPasswordPhone" class="form-input" placeholder="09XX-XXX-XXXX" required>
+          </div>
+          <div id="verificationCodeGroup" class="form-group margin-bottom-md hidden">
+            <label class="form-label" for="forgotPasswordCode">6-Digit Verification Code *</label>
+            <input type="text" id="forgotPasswordCode" class="form-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter the code sent to your phone">
+            <p class="form-help-text" id="verificationCodeMessage"></p>
+          </div>
+          <div id="newPasswordFields" class="hidden">
+            <div class="form-group margin-bottom-md">
+              <label class="form-label" for="forgotNewPassword">New Password *</label>
+              <input type="password" id="forgotNewPassword" class="form-input" minlength="6">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="forgotConfirmPassword">Confirm New Password *</label>
+              <input type="password" id="forgotConfirmPassword" class="form-input" minlength="6">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelForgotPasswordBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="forgotPasswordSubmitBtn">Verify Phone Number</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 10: Delete Blotter Warning -->
+  <div id="deleteIncidentModal" class="modal-overlay hidden">
+    <div class="modal-container delete-warning-container" role="alertdialog" aria-modal="true" aria-labelledby="deleteIncidentTitle">
+      <div class="modal-header delete-warning-header">
+        <h3 id="deleteIncidentTitle"><i data-lucide="triangle-alert"></i> Delete Blotter Report?</h3>
+        <button class="modal-close" id="closeDeleteIncidentBtn" type="button" aria-label="Close delete warning">&times;</button>
+      </div>
+      <div class="modal-body delete-warning-body">
+        <div class="delete-warning-icon"><i data-lucide="trash-2"></i></div>
+        <div>
+          <p class="delete-warning-message">This report will be permanently removed from your blotter and incidents report.</p>
+          <p class="form-help-text" id="deleteIncidentDetails"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteIncidentBtn">Keep Report</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteIncidentBtn"><i data-lucide="trash-2"></i> Delete Report</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Modal: Announcement Details -->
+  <div id="announcementDetailsModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i data-lucide="megaphone"></i> Bulletin Details</h3>
+        <button class="modal-close" id="closeAnnouncementDetailsBtn" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="announcementDetailsBody" style="padding: 1.5rem;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="closeAnnouncementDetailsFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Budget Proposal Details -->
+  <div id="budgetProposalDetailsModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i data-lucide="file-text"></i> Proposal Details</h3>
+        <button class="modal-close" id="closeBudgetProposalDetailsBtn" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="budgetProposalDetailsBody" style="padding: 1.5rem;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="closeBudgetProposalDetailsFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appConfirmModal" class="modal-overlay hidden">
+    <section class="modal-container app-confirm-dialog" role="alertdialog" aria-modal="true"
+      aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage" tabindex="-1">
+      <div class="modal-header app-confirm-header">
+        <div class="app-confirm-heading">
+          <span id="appConfirmIcon" class="app-confirm-icon"><i data-lucide="triangle-alert"></i></span>
+          <h3 id="appConfirmTitle">Confirm action</h3>
+        </div>
+        <button id="appConfirmClose" class="modal-close" type="button" aria-label="Cancel">&times;</button>
+      </div>
+      <div class="modal-body app-confirm-body">
+        <p id="appConfirmMessage" class="app-confirm-message"></p>
+      </div>
+      <div class="modal-footer app-confirm-footer">
+        <button id="appConfirmCancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="appConfirmSubmit" class="btn app-confirm-submit" type="button">Continue</button>
+      </div>
+    </section>
+  </div>
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- JavaScript Modules -->
+  <script type="module" src="/src/app.js"></script>
+</body>
+
+</html>
