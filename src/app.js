@@ -4683,7 +4683,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
 
       let claim;
       try {
-        const response = await portalApiRequest('/api/distribution-claims', {
+        const response = await portalApiRequest('/api/portal-records?operation=distribution-claim', {
           method: 'POST',
           body: JSON.stringify({ residentId: resident.id, program, method: sourceLabel })
         });

@@ -2044,6 +2044,9 @@ export async function logout(request, response) {
     }
 
     export async function handlePortalRecord(request, response) {
+      const operation = new URL(request.url || '/', 'http://localhost').searchParams.get('operation');
+      if (operation === 'distribution-claim') return handleDistributionClaim(request, response);
+
       if (!['POST', 'PATCH', 'DELETE'].includes(request.method)) {
         response.setHeader('Allow', 'POST, PATCH, DELETE');
         return sendJson(response, 405, { error: 'Method not allowed.' });
