@@ -960,7 +960,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
           showToast('SK youth application received', `${newYouthCount} new youth application${newYouthCount === 1 ? '' : 's'} arrived.`, 'info');
         }
         if (appState.currentUser?.role === 'resident' && newAnnouncementCount > 0) {
-          showToast('New community announcement', 'A new bulletin is available on your overview dashboard.', 'info');
+          showToast('New barangay post', 'A new post is available in the Overview Dashboard or Public Ledger & Ordinances.', 'info');
         }
       } catch (error) {
         if (error.status === 401) {
@@ -981,7 +981,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
           renderAll();
         }
         if (appState.currentUser?.role === 'resident' && newAnnouncementCount > 0) {
-          showToast('New community announcement', 'A new bulletin is available on your overview dashboard.', 'info');
+          showToast('New barangay post', 'A new post is available in the Overview Dashboard or Public Ledger & Ordinances.', 'info');
         }
       } catch (error) {
         if (error.status === 401) {
@@ -1009,7 +1009,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     }
 
     if (appState.role !== "resident") return false;
-    const isAnnouncement = notification.targetTab === "announcements" &&
+    const isAnnouncement = ["announcements", "public-ledger"].includes(notification.targetTab) &&
       (notification.recipientId === "all" || notification.recipientId === userId);
     const isRequestUpdate = isSharedResidentNotification(notification) &&
       notification.recipientId === userId &&
@@ -1597,7 +1597,17 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
   function renderPublicLedger() {
     const container = document.getElementById('publicLedgerList');
     if (!container) return;
-    container.innerHTML = (appState.data.ledgerRecords || []).map(record => `<article class="public-ledger-item"><div><span class="badge badge-primary">${escapeHTML(record.type)}</span><span class="ledger-reference">${escapeHTML(record.reference)}</span></div><h2>${escapeHTML(record.title)}</h2><time>${escapeHTML(record.date)}</time><p>${escapeHTML(record.summary)}</p></article>`).join('');
+    const announcementRecords = (appState.data.announcements || [])
+      .filter(announcement => announcement.destination === 'public-ledger')
+      .map(announcement => ({
+        type: announcement.category || 'Community Announcement',
+        reference: announcement.id,
+        title: announcement.title,
+        date: announcement.date,
+        summary: announcement.content
+      }));
+    const records = [...(appState.data.ledgerRecords || []), ...announcementRecords];
+    container.innerHTML = records.map(record => `<article class="public-ledger-item"><div><span class="badge badge-primary">${escapeHTML(record.type)}</span><span class="ledger-reference">${escapeHTML(record.reference)}</span></div><h2>${escapeHTML(record.title)}</h2><time>${escapeHTML(record.date)}</time><p>${escapeHTML(record.summary)}</p></article>`).join('');
   }
 
   function getDocumentHoldReason(doc) {
@@ -3295,8 +3305,11 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     const container = document.getElementById("overviewAnnouncementsFeed");
     if (!container) return;
 
-    const list = appState.data.announcements;
     const canManageAnnouncements = appState.role === "admin" && appState.currentUser?.role === "admin";
+    const announcements = appState.data.announcements || [];
+    const list = canManageAnnouncements
+      ? announcements
+      : announcements.filter(announcement => announcement.destination !== 'public-ledger');
     container.innerHTML = list.length === 0
       ? `<p class="overview-bulletins-empty">No community bulletins available.</p>`
       : list.map(a => `
@@ -3304,6 +3317,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
           <div class="ann-meta">
             <span class="badge badge-primary">${escapeHTML(a.category)}</span>
             <span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(a.date)}</span>
+            ${canManageAnnouncements ? `<span class="badge badge-secondary">${a.destination === 'public-ledger' ? 'Public Ledger & Ordinances' : 'Overview Dashboard'}</span>` : ''}
             ${a.pinned ? `<span class="badge badge-warning">Pinned Bulletin</span>` : ''}
           </div>
           <h3 class="ann-title">${escapeHTML(a.title)}</h3>
@@ -3350,11 +3364,24 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     if (!isOtherCategory) otherCategoryInput.value = "";
   }
 
+  function syncAnnouncementDestinationField() {
+    const destinationSelect = document.getElementById("annDestination");
+    const targetGroup = document.getElementById("annTargetGroup");
+    const targetSelect = document.getElementById("annTarget");
+    if (!destinationSelect || !targetGroup || !targetSelect) return;
+
+    const isPublicLedger = destinationSelect.value === "public-ledger";
+    targetGroup.classList.toggle("hidden", isPublicLedger);
+    targetSelect.required = !isPublicLedger;
+    if (isPublicLedger) targetSelect.value = "";
+  }
+
   function openNewAnnouncementModal() {
     if (appState.role !== "admin" || appState.currentUser?.role !== "admin") return;
     editingAnnouncementId = null;
     document.getElementById("announceForm")?.reset();
     syncAnnouncementCategoryField();
+    syncAnnouncementDestinationField();
     setAnnouncementEditorMode(false);
     openModal("announceModal");
   }
@@ -3366,6 +3393,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
 
     editingAnnouncementId = id;
     document.getElementById("annTitle").value = announcement.title;
+    document.getElementById("annDestination").value = announcement.destination || "overview";
     const categorySelect = document.getElementById("annCategory");
     const isExistingCategory = Array.from(categorySelect.options)
       .some(option => option.value === announcement.category && option.value !== "Other");
@@ -3373,6 +3401,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     document.getElementById("annOtherCategory").value = isExistingCategory ? "" : announcement.category;
     syncAnnouncementCategoryField();
     document.getElementById("annTarget").value = announcement.target || "";
+    syncAnnouncementDestinationField();
     document.getElementById("annContent").value = announcement.content;
     document.getElementById("annPinned").checked = Boolean(announcement.pinned);
     setAnnouncementEditorMode(true);
@@ -3384,6 +3413,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     editingAnnouncementId = null;
     document.getElementById("announceForm")?.reset();
     syncAnnouncementCategoryField();
+    syncAnnouncementDestinationField();
     setAnnouncementEditorMode(false);
   }
 
@@ -4688,6 +4718,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
 
     document.getElementById("openAddAnnounceModalBtn")?.addEventListener("click", openNewAnnouncementModal);
     document.getElementById("annCategory")?.addEventListener("change", syncAnnouncementCategoryField);
+    document.getElementById("annDestination")?.addEventListener("change", syncAnnouncementDestinationField);
     document.getElementById("closeAnnounceModalBtn")?.addEventListener("click", closeAnnouncementEditor);
     document.getElementById("cancelAnnounceModalBtn")?.addEventListener("click", closeAnnouncementEditor);
     document.getElementById("closeAnnouncementDetailsBtn")?.addEventListener("click", () => closeModal("announcementDetailsModal"));
@@ -5369,9 +5400,12 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
         return;
       }
       const target = document.getElementById("annTarget").value;
+      const destination = document.getElementById("annDestination").value;
       const content = document.getElementById("annContent").value;
       const pinned = document.getElementById("annPinned").checked;
-      const targetAudience = target || "All Residents of Brgy. Mercedes";
+      const targetAudience = destination === "public-ledger"
+        ? "All Residents of Brgy. Mercedes"
+        : target || "All Residents of Brgy. Mercedes";
       const existingAnnouncement = editingAnnouncementId
         ? appState.data.announcements.find(item => item.id === editingAnnouncementId)
         : null;
@@ -5387,6 +5421,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
           ...existingAnnouncement,
           title,
           category,
+          destination,
           target: targetAudience,
           pinned,
           content
@@ -5398,11 +5433,19 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
           return;
         }
         appState.data.auditLogs.unshift({ action: `Updated bulletin: ${title}`, time: "Just now" });
-        addNotification("Barangay Bulletin Updated", title, "info", "announcements", "megaphone");
+        addNotification(
+          "Barangay Bulletin Updated",
+          title,
+          "info",
+          destination === "public-ledger" ? "public-ledger" : "announcements",
+          "megaphone",
+          "all"
+        );
       } else {
         const newAnnouncement = {
           title,
           category,
+          destination,
           target: targetAudience,
           date: new Date().toISOString().split("T")[0],
           pinned,
@@ -5417,7 +5460,14 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
         }
         appState.data.announcements.unshift(savedAnnouncement);
         appState.data.auditLogs.unshift({ action: `Broadcasted bulletin: ${title}`, time: "Just now" });
-        addNotification("Barangay Bulletin Released", title, "urgent", "announcements", "megaphone");
+        addNotification(
+          "Barangay Bulletin Released",
+          title,
+          "urgent",
+          destination === "public-ledger" ? "public-ledger" : "announcements",
+          "megaphone",
+          "all"
+        );
       }
 
       saveData();

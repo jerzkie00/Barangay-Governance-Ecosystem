@@ -6,6 +6,7 @@ import {
   hasResidentAddressOcrEvidence,
   needsEnhancedResidentIdOcrRetry,
   normalizeDistributionClaimInput,
+  normalizeAnnouncement,
   resolveResidentDatabaseUrl,
   sharpenResidentIdImageForOcr
 } from './residents-api.js';
@@ -26,6 +27,32 @@ test('rejects invalid relief claim input and unsupported methods', () => {
   assert.equal(normalizeDistributionClaimInput({ residentId: '', program: 'Food', method: 'Manual Entry' }), null);
   assert.equal(normalizeDistributionClaimInput({ residentId: 'RES-1', program: 'Food', method: 'Unknown' }), null);
   assert.equal(normalizeDistributionClaimInput({ residentId: 'RES-1', program: 'x'.repeat(121), method: 'Manual Entry' }), null);
+});
+
+test('defaults announcements to the overview dashboard', () => {
+  const announcement = normalizeAnnouncement({
+    title: 'Community Assembly',
+    category: 'Assembly',
+    target: 'All Residents of Brgy. Mercedes',
+    date: '2026-01-15',
+    content: 'The assembly will be held at the barangay hall.'
+  });
+
+  assert.equal(announcement.destination, 'overview');
+});
+
+test('accepts the public ledger destination and rejects unsupported destinations', () => {
+  const announcement = {
+    title: 'Public Notice',
+    category: 'Other',
+    target: 'All Residents of Brgy. Mercedes',
+    date: '2026-01-15',
+    content: 'A new public record is available.',
+    destination: 'public-ledger'
+  };
+
+  assert.equal(normalizeAnnouncement(announcement).destination, 'public-ledger');
+  assert.equal(normalizeAnnouncement({ ...announcement, destination: 'external-site' }), null);
 });
 
 test('prefers the resident-specific database URL', () => {

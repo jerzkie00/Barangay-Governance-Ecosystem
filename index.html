@@ -1411,7 +1411,7 @@
           <div class="card">
             <div class="card-body">
               <h2><i data-lucide="megaphone"></i> Post a community announcement</h2>
-              <p class="form-help-text">Choose a category, set the target audience, write the announcement, then select “Broadcast Bulletin.” Published announcements appear on the Overview Dashboard.</p>
+              <p class="form-help-text">Choose where to publish, set the announcement details, then select “Broadcast Bulletin.” Posts appear in the Overview Dashboard or Public Ledger &amp; Ordinances.</p>
             </div>
           </div>
         </section>
@@ -1637,7 +1637,7 @@
 
         <!-- ================= RESIDENT PUBLIC LEDGER ================= -->
         <section id="tab-public-ledger" class="tab-pane resident-feature-pane">
-          <div class="page-header"><div><h1 class="page-title"><i data-lucide="landmark"></i> Transparent Public Ledger</h1><p class="page-subtitle">Read passed ordinances, executive orders, and budget project progress published by the barangay.</p></div><span class="badge badge-info">Public record</span></div>
+          <div class="page-header"><div><h1 class="page-title"><i data-lucide="landmark"></i> Transparent Public Ledger</h1><p class="page-subtitle">Read passed ordinances, executive orders, official notices, and budget project progress published by the barangay.</p></div><span class="badge badge-info">Public record</span></div>
           <div id="publicLedgerList" class="public-ledger-list"></div>
         </section>
 
@@ -2337,6 +2337,14 @@
             </div>
 
             <div class="form-group">
+              <label class="form-label" for="annDestination">Publish to *</label>
+              <select id="annDestination" class="form-select" required>
+                <option value="overview">Overview Dashboard</option>
+                <option value="public-ledger">Public Ledger &amp; Ordinances</option>
+              </select>
+            </div>
+
+            <div class="form-group">
               <label class="form-label">Category *</label>
               <select id="annCategory" class="form-select" required>
                 <option value="Urgent Alert">🔴 Urgent Alert</option>
@@ -2354,7 +2362,7 @@
               <input type="text" id="annOtherCategory" class="form-input" placeholder="Enter your category">
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="annTargetGroup">
               <label class="form-label" for="annTarget">Target Location / Purok *</label>
               <select id="annTarget" class="form-select" required>
                 <option value="" disabled selected>Select a Purok</option>

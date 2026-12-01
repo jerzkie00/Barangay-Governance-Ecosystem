@@ -9578,6 +9578,10 @@ textarea:focus-visible {
   margin: 0 auto;
 }
 
+#tab-audit-log.tab-pane.active {
+  max-width: none;
+}
+
 /* Eliminate jarring nested double-scrollbars inside tabs */
 .admin-overview-scroll,
 .admin-residents-scroll,

@@ -512,6 +512,7 @@ async function getDatabase() {
           id TEXT PRIMARY KEY,
           title TEXT,
           category TEXT,
+          destination TEXT NOT NULL DEFAULT 'overview',
           target TEXT,
           announcement_date TEXT,
           pinned BOOLEAN NOT NULL DEFAULT FALSE,
@@ -520,6 +521,7 @@ async function getDatabase() {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`ALTER TABLE bms_announcements ADD COLUMN IF NOT EXISTS destination TEXT NOT NULL DEFAULT 'overview'`;
       await sql`CREATE INDEX IF NOT EXISTS bms_announcements_updated_idx ON bms_announcements (updated_at DESC)`;
       await sql`
         CREATE TABLE IF NOT EXISTS bms_distribution_claims (
@@ -689,7 +691,7 @@ function recordPayload(row) {
   return { ...payload, id: row.id, status: row.status };
 }
 
-function normalizeAnnouncement(source) {
+export function normalizeAnnouncement(source) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) return null;
   const value = field => typeof source[field] === 'string' ? source[field].trim() : '';
   const date = value('date');
@@ -698,6 +700,7 @@ function normalizeAnnouncement(source) {
     id: value('id'),
     title: value('title'),
     category: value('category'),
+    destination: value('destination') || 'overview',
     target: value('target'),
     date,
     pinned: source.pinned === true,
@@ -709,6 +712,7 @@ function normalizeAnnouncement(source) {
     announcement.title.length > 200 ||
     !announcement.category ||
     announcement.category.length > 80 ||
+    !['overview', 'public-ledger'].includes(announcement.destination) ||
     announcement.target.length > 250 ||
     !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
     Number.isNaN(parsedDate.getTime()) ||
@@ -760,6 +764,7 @@ function announcementFromRow(row) {
     id: row.id,
     title: row.title,
     category: row.category,
+    destination: row.destination || 'overview',
     target: row.target,
     date: row.announcement_date,
     pinned: row.pinned,
@@ -2132,7 +2137,7 @@ export async function logout(request, response) {
         if (request.method === 'GET') {
           const [rows, deletedRows] = await Promise.all([
             sql`
-              SELECT id, title, category, target, announcement_date, pinned, content
+              SELECT id, title, category, destination, target, announcement_date, pinned, content
               FROM bms_announcements
               WHERE is_deleted = FALSE
               ORDER BY updated_at DESC, id
@@ -2162,14 +2167,14 @@ export async function logout(request, response) {
             announcement.id = `ANN-${currentDate().slice(0, 4)}-${String(sequenceNumber).padStart(3, '0')}`;
             const [row] = await sql`
               INSERT INTO bms_announcements (
-                id, title, category, target, announcement_date, pinned, content, is_deleted
+                id, title, category, destination, target, announcement_date, pinned, content, is_deleted
               )
               VALUES (
-                ${announcement.id}, ${announcement.title}, ${announcement.category},
+                ${announcement.id}, ${announcement.title}, ${announcement.category}, ${announcement.destination},
                 ${announcement.target}, ${announcement.date}, ${announcement.pinned},
                 ${announcement.content}, FALSE
               )
-              RETURNING id, title, category, target, announcement_date, pinned, content
+              RETURNING id, title, category, destination, target, announcement_date, pinned, content
             `;
             return sendJson(response, 201, { announcement: announcementFromRow(row) });
           }
@@ -2179,23 +2184,24 @@ export async function logout(request, response) {
           }
           const [row] = await sql`
             INSERT INTO bms_announcements (
-              id, title, category, target, announcement_date, pinned, content, is_deleted
+              id, title, category, destination, target, announcement_date, pinned, content, is_deleted
             )
             VALUES (
-              ${announcement.id}, ${announcement.title}, ${announcement.category},
+              ${announcement.id}, ${announcement.title}, ${announcement.category}, ${announcement.destination},
               ${announcement.target}, ${announcement.date}, ${announcement.pinned},
               ${announcement.content}, FALSE
             )
             ON CONFLICT (id) DO UPDATE SET
               title = EXCLUDED.title,
               category = EXCLUDED.category,
+              destination = EXCLUDED.destination,
               target = EXCLUDED.target,
               announcement_date = EXCLUDED.announcement_date,
               pinned = EXCLUDED.pinned,
               content = EXCLUDED.content,
               is_deleted = FALSE,
               updated_at = NOW()
-            RETURNING id, title, category, target, announcement_date, pinned, content
+            RETURNING id, title, category, destination, target, announcement_date, pinned, content
           `;
           return sendJson(response, 200, { announcement: announcementFromRow(row) });
         }
