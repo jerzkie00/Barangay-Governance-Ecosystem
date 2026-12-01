@@ -8447,6 +8447,17 @@ body {
   white-space: nowrap;
 }
 
+#tab-residents .resident-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+#tab-residents .res-card-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
 #tab-residents .res-card {
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
@@ -10026,6 +10037,12 @@ textarea:focus-visible {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+
+#tab-residents .resident-directory-view-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.5rem 0 0.75rem;
 }
 
 #tab-residents .resident-table-view,

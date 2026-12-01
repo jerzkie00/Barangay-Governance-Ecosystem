@@ -2245,16 +2245,25 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
         </td>
         <td>${escapeHTML(r.dateRegistered || 'N/A')}</td>
         <td>
-          <button class="btn btn-secondary btn-view-res" data-id="${escapeHTML(r.id || '')}" style="padding: 4px 10px; font-size: 0.78rem;">
-            ${(r.identityReviewStatus || 'approved') === 'pending' ? 'Review Identity' : 'View Profile'}
-          </button>
+          <div class="resident-row-actions">
+            ${appState.role === "admin" ? `
+              <button class="btn btn-primary btn-sm btn-edit-res" data-id="${escapeHTML(r.id || '')}" type="button" aria-label="Edit ${escapeHTML(r.fullName || 'resident')}">
+                Edit
+              </button>
+            ` : ''}
+            <button class="btn btn-secondary btn-sm btn-view-res" data-id="${escapeHTML(r.id || '')}" type="button">
+              ${(r.identityReviewStatus || 'approved') === 'pending' ? 'Review Identity' : 'View Profile'}
+            </button>
+          </div>
         </td>
       </tr>
     `).join("");
 
-    // Attach View Profile Handlers
-    document.querySelectorAll(".btn-view-res").forEach(btn => {
+    tbody.querySelectorAll(".btn-view-res").forEach(btn => {
       btn.addEventListener("click", () => showResidentProfile(btn.dataset.id));
+    });
+    tbody.querySelectorAll(".btn-edit-res").forEach(btn => {
+      btn.addEventListener("click", () => openAdminResidentProfileEditor(btn.dataset.id));
     });
   }
 
@@ -2279,14 +2288,24 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
             ${r.tags.map(t => `<span class="badge badge-primary">${t}</span>`).join("")}
           </div>
         </div>
-        <button class="btn btn-secondary btn-view-res" data-id="${r.id}" style="width: 100%; justify-content: center; font-size: 0.8rem;">
-          View Detailed Profile
-        </button>
+        <div class="res-card-actions">
+          ${appState.role === "admin" ? `
+            <button class="btn btn-primary btn-sm btn-edit-res" data-id="${escapeHTML(r.id || '')}" type="button">
+              Edit Information
+            </button>
+          ` : ''}
+          <button class="btn btn-secondary btn-sm btn-view-res" data-id="${escapeHTML(r.id || '')}" type="button">
+            View Detailed Profile
+          </button>
+        </div>
       </div>
     `).join("");
 
     grid.querySelectorAll(".btn-view-res").forEach(btn => {
       btn.addEventListener("click", () => showResidentProfile(btn.dataset.id));
+    });
+    grid.querySelectorAll(".btn-edit-res").forEach(btn => {
+      btn.addEventListener("click", () => openAdminResidentProfileEditor(btn.dataset.id));
     });
   }
 
@@ -3112,6 +3131,45 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     document.getElementById("editProfileOccupation").value = applicant.occupation || "";
     renderAvatar(document.getElementById("profilePicturePreview"), applicant);
     openModal("editProfileModal");
+  }
+
+  function openResidentProfileEditor(account, title = "Edit Profile") {
+    if (!account?.id) return;
+    if (appState.role !== "admin" && account.id !== appState.currentUser?.id) {
+      showAppAlert("You can only edit your own profile.", "warning");
+      return;
+    }
+
+    const form = document.getElementById("editProfileForm");
+    const titleElement = document.getElementById("editProfileTitle");
+    if (!form || !titleElement) {
+      showAppAlert("The resident profile editor is unavailable. Refresh the page and try again.", "error");
+      return;
+    }
+
+    form.reset();
+    form.dataset.profileTargetId = account.id;
+    form.dataset.applicantDocumentId = "";
+    titleElement.innerHTML = `<i data-lucide="user-pen"></i> ${escapeHTML(title)}`;
+    document.querySelector("#editProfileForm .profile-picture-picker")?.classList.remove("hidden");
+    selectedProfilePicture = account.profilePicture || null;
+    setNameParts("editProfile", account);
+    document.getElementById("editProfileContact").value = account.contact || "";
+    document.getElementById("editProfileEmail").value = account.email || "";
+    document.getElementById("editProfileOccupation").value = account.occupation || "";
+    renderAvatar(document.getElementById("profilePicturePreview"), account);
+    if (window.lucide) lucide.createIcons();
+    openModal("editProfileModal");
+  }
+
+  function openAdminResidentProfileEditor(residentId) {
+    if (appState.role !== "admin") return;
+    const resident = appState.data.residents.find(item => item.id === residentId);
+    if (!resident) {
+      showAppAlert("This resident record is no longer available. Refresh the directory and try again.", "error");
+      return;
+    }
+    openResidentProfileEditor(resident, "Edit Resident Profile");
   }
 
   function openPrintCertificateModal(docId) {
@@ -4238,26 +4296,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
       const account = appState.role === "admin"
         ? appState.staffList.find(staff => staff.id === user.id)
         : appState.data.residents.find(resident => resident.id === user.id);
-      if (!account) return;
-
-      const form = document.getElementById("editProfileForm");
-      if (form) {
-        form.dataset.profileTargetId = user.id;
-        form.dataset.applicantDocumentId = "";
-      }
-      document.getElementById("editProfileTitle").innerHTML = '<i data-lucide="user-pen"></i> Edit Profile';
-      document.querySelector("#editProfileForm .profile-picture-picker")?.classList.remove("hidden");
-      selectedProfilePicture = account.profilePicture || null;
-      document.getElementById("editProfileContact").value = account.contact || "";
-      document.getElementById("editProfileEmail").value = account.email || "";
-      document.getElementById("editProfileOccupation").value = account.occupation || "";
-      renderAvatar(document.getElementById("profilePicturePreview"), account);
-      document.getElementById("editProfileForm")?.reset();
-      setNameParts("editProfile", account);
-      document.getElementById("editProfileContact").value = account.contact || "";
-      document.getElementById("editProfileEmail").value = account.email || "";
-      document.getElementById("editProfileOccupation").value = account.occupation || "";
-      openModal("editProfileModal");
+      openResidentProfileEditor(account);
     });
     document.getElementById("profilePictureInput")?.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
@@ -4429,13 +4468,21 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
         saveUserState();
       }
 
+      const isAdminEditingResident = appState.role === "admin" &&
+        isResidentAccount && account.id !== user?.id;
       saveData();
       closeModal("editProfileModal");
       form.dataset.profileTargetId = "";
       form.dataset.applicantDocumentId = "";
       renderAll();
-      showToast(applicantDocumentId ? "Applicant updated" : "Profile updated",
-        applicantDocumentId ? "Applicant details have been saved successfully." : "Your profile details have been saved successfully.");
+      showToast(
+        applicantDocumentId ? "Applicant updated" : isAdminEditingResident ? "Resident profile updated" : "Profile updated",
+        applicantDocumentId
+          ? "Applicant details have been saved successfully."
+          : isAdminEditingResident
+            ? "Resident profile details have been saved successfully."
+            : "Your profile details have been saved successfully."
+      );
     });
 
     document.getElementById("changePasswordBtn")?.addEventListener("click", () => {
