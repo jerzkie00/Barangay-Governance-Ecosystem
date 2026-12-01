@@ -32,7 +32,7 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 
-  <link rel="stylesheet" href="src/styles.css?v=20261129">
+  <link rel="stylesheet" href="src/styles.css?v=20261201">
 </head>
 
 <body>
@@ -218,7 +218,7 @@
               </div>
               <div class="front-feature-details">
                 <h3>Digital Resident Profile &amp; QR ID</h3>
-                <p>Access your personal digital resident credentials, downloadable QR citizen card for offline relief validation, and update notification preferences anytime.</p>
+                <p>Download your Digital Resident QR ID for staff to scan during relief and subsidy distributions. Staff can also look up your Resident ID manually.</p>
                 <div class="feature-card-footer">
                   <span class="feature-tag">Offline QR ID</span>
                   <span class="feature-tag">Aid Verification</span>
@@ -259,20 +259,33 @@
           <footer class="front-footer-banner">
             <div class="footer-primary-row">
               <div class="footer-seal-box">
-                <div class="footer-seal-circle">🏛️</div>
+                <div class="footer-seal-circle">
+                  <img src="/assets/mercedes-seal-light.webp" alt="Barangay Mercedes Seal" class="brand-seal" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                  <span style="display: none;">🏛️</span>
+                </div>
                 <div>
                   <div class="footer-entity-title">Barangay Mercedes, Catbalogan City</div>
                   <div class="footer-entity-sub">Samar 6700 • Eastern Visayas (Region VIII)</div>
                 </div>
               </div>
               <div class="footer-emergency-box">
-                <span class="emergency-label"><i data-lucide="phone-call"></i> Emergency Hotlines:</span>
+                <span class="emergency-label"><i data-lucide="phone-call"></i> Emergency Hotlines</span>
                 <span class="emergency-number">Barangay Hall: 0917-000-0001</span>
                 <span class="emergency-number">CDRRMO Catbalogan: 0917-500-1234</span>
                 <span class="emergency-number">PNP Catbalogan: 0998-598-6512</span>
               </div>
             </div>
-            
+            <div class="footer-secondary-row">
+              <div class="footer-team-info">
+                <i data-lucide="shield-check"></i>
+                <span>Republic of the Philippines • Province of Samar • Official Digital Governance Portal</span>
+              </div>
+              <div class="footer-staff-tip">
+                <button type="button" class="btn-staff-console-link" id="btnFooterStaffConsole">
+                  <i data-lucide="lock"></i> Official Staff Console
+                </button>
+              </div>
+            </div>
           </footer>
 
         </div><!-- end pageFrontWelcome -->
@@ -288,7 +301,10 @@
               </button>
               <div class="page-view-header-title">
                 <h2><i data-lucide="user-plus"></i> Resident Registration</h2>
-     <div style="margin: 0.5rem 0; font-size: 0.85rem; color: var(--text-muted);">Assigned Resident ID: <strong id="fullAssignedResidentId" class="badge badge-primary">Assigned after registration</strong></div>
+                <div class="assigned-id-inline-row">
+                  <span>Assigned Resident ID:</span>
+                  <strong id="fullAssignedResidentId" class="badge badge-primary">Assigned after registration</strong>
+                </div>
                 <p>Create your official Barangay Mercedes resident account to access all digital services.</p>
               </div>
             </div>
@@ -1092,44 +1108,51 @@
                   <option value="Solo Parent">Solo Parents</option>
                   <option value="Household Head">Household Heads</option>
                 </select>
+                <div class="view-toggle-group" role="group" aria-label="Resident directory view">
+                  <button id="viewTableBtn" class="btn btn-secondary active btn-sm" type="button" title="Table View"><i data-lucide="table"></i> Table</button>
+                  <button id="viewGridBtn" class="btn btn-secondary btn-sm" type="button" title="Grid View"><i data-lucide="layout-grid"></i> Grid</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="directory-toolbar">
-            <div class="registrant-report-summary">
-              <span id="registrantReportTotal" class="badge badge-primary">0 Total Registrants</span>
-              <div id="registrantReportCharts" class="registrant-report-charts"></div>
-            </div>
-            <div class="view-toggle-group" role="group" aria-label="Resident directory view">
-              <button id="viewTableBtn" class="btn btn-secondary active btn-sm" type="button" title="Table View"><i data-lucide="table"></i> Table</button>
-              <button id="viewGridBtn" class="btn btn-secondary btn-sm" type="button" title="Grid View"><i data-lucide="layout-grid"></i> Grid</button>
-            </div>
-          </div>
-    <div id="residentTableView" class="resident-table-view">
-    <div class="card table-card" id="residentDirectoryTable">
-            <div class="table-responsive">
-              <table class="data-table resident-directory-table">
-                <thead>
-                  <tr>
-                    <th>Resident</th>
-                    <th>Contact &amp; Email</th>
-                    <th>Location</th>
-                    <th>Personal Information</th>
-                    <th>Occupation</th>
-                    <th>Voter Status</th>
-                    <th>Identity Review</th>
-                    <th>Account Created</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="residentTableBody"></tbody>
-              </table>
+          <div id="residentTableView" class="resident-table-view">
+            <div class="card table-card" id="residentDirectoryTable">
+              <div class="table-responsive">
+                <table class="data-table resident-directory-table">
+                  <thead>
+                    <tr>
+                      <th>Resident</th>
+                      <th>Contact &amp; Email</th>
+                      <th>Location</th>
+                      <th>Personal Information</th>
+                      <th>Occupation</th>
+                      <th>Voter Status</th>
+                      <th>Identity Review</th>
+                      <th>Account Created</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="residentTableBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
 
+          <div id="residentGridView" class="resident-grid-container hidden"></div>
+
+          <div class="card directory-toolbar resident-analytics-card">
+            <div class="registrant-report-summary">
+              <div class="resident-analytics-header">
+                <div>
+                  <h2><i data-lucide="bar-chart-3"></i> Resident Demographics &amp; Summary</h2>
+                  <p>Breakdown of registered Barangay Mercedes residents by Purok, sector, and status.</p>
+                </div>
+                <span id="registrantReportTotal" class="badge badge-primary">0 Total Registrants</span>
+              </div>
+              <div id="registrantReportCharts" class="registrant-report-charts"></div>
+            </div>
           </div>
-    <div id="residentGridView" class="resident-grid-container hidden"></div>
         </section>
 
         <section id="tab-pending-accounts" class="tab-pane staff-admin-dashboard-content">
@@ -1656,7 +1679,7 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Relief &amp; Subsidy Distribution</h1>
-              <p class="page-subtitle">Scan the resident's Digital QR ID to record their claim and prevent duplicates.</p>
+              <p class="page-subtitle">Verify residents by scanning their Digital QR ID or entering their Resident ID. Successful claims are recorded in the distribution ledger; duplicate claims for the same program are blocked.</p>
             </div>
             <span class="badge badge-success"><i data-lucide="shield-check"></i> Duplicate protection active</span>
           </div>
@@ -1670,20 +1693,24 @@
                   <label class="form-label" for="reliefProgramInput">Distribution program</label>
                   <input id="reliefProgramInput" class="form-input" value="Emergency Food Pack" required>
                   <div class="relief-action-row">
-                    <button class="btn btn-primary" type="submit"><i data-lucide="check-circle-2"></i> Validate Claim</button>
                     <input id="reliefQrImageInput" type="file" accept="image/*" capture="environment" class="hidden">
-                    <button id="reliefQrCameraBtn" class="btn btn-secondary" type="button"><i data-lucide="camera"></i> Scan with Camera</button>
+                    <button id="reliefQrCameraBtn" class="btn btn-primary" type="button"><i data-lucide="camera"></i> Start Camera Scan</button>
+                    <button class="btn btn-secondary" type="submit"><i data-lucide="check-circle-2"></i> Validate Claim</button>
                     <button id="reliefQrScanBtn" class="btn btn-secondary" type="button"><i data-lucide="image"></i> Choose QR Image</button>
                   </div>
                 </form>
                 <div id="reliefQrCameraPanel" class="relief-camera-panel hidden">
-                  <video id="reliefQrVideo" class="relief-camera-video" autoplay muted playsinline></video>
+                  <div class="relief-camera-viewport">
+                    <video id="reliefQrVideo" class="relief-camera-video" autoplay muted playsinline></video>
+                    <div class="relief-camera-reticle" aria-hidden="true"></div>
+                    <span class="relief-camera-live-badge"><span class="live-dot"></span> Live QR Scanner</span>
+                  </div>
                   <div class="relief-camera-controls">
                     <p id="reliefCameraStatus" role="status" aria-live="polite">Center the resident's Digital QR ID in the camera and hold steady.</p>
                     <button id="stopReliefQrCameraBtn" class="btn btn-secondary btn-sm" type="button"><i data-lucide="video-off"></i> Stop Camera</button>
                   </div>
                 </div>
-                <p class="form-help-text">Camera access requires permission. The video is processed on this device and is not uploaded.</p>
+                <p class="form-help-text">Scan with a live camera, choose an image of the resident's QR ID, or enter their Resident ID manually. Camera access requires permission; live video is processed on this device and is not uploaded.</p>
                 <div id="reliefClaimResult" class="relief-claim-result" aria-live="polite"></div>
               </div>
             </div>
@@ -1807,9 +1834,11 @@
   <div id="residentModal" class="modal-overlay hidden">
     <div class="modal-container">
       <div class="modal-header">
-        <h3 id="residentModalTitle">Register Resident</h3>
-     <span style="font-size: 0.8rem; color: var(--text-muted); margin-right: 1rem;">ID: <strong id="modalAssignedResidentId" class="badge badge-primary">Not assigned</strong></span><span style="display:none;" id="dummyTitle"><i data-lucide="user-plus"></i> Add Resident Information</h3>
-        <button class="modal-close" id="closeResidentModalBtn">&times;</button>
+        <div class="modal-header-title-group">
+          <h3 id="residentModalTitle"><i data-lucide="user-plus"></i> Add Resident Information</h3>
+          <span class="modal-assigned-id-pill">ID: <strong id="modalAssignedResidentId" class="badge badge-primary">Not assigned</strong></span>
+        </div>
+        <button class="modal-close" id="closeResidentModalBtn" type="button" aria-label="Close">&times;</button>
       </div>
       <form id="residentForm">
         <div class="modal-body">

@@ -748,6 +748,22 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
         changed = true;
       }
 
+      if (appState.role === 'admin') {
+        const remoteClaims = Array.isArray(result.distributionClaims) ? result.distributionClaims : [];
+        const currentClaims = appState.data.distributionClaims || [];
+        const remoteClaimKeys = new Set(remoteClaims.map(claim =>
+          `${String(claim.residentId || '').toLowerCase()}|${String(claim.program || '').toLowerCase()}`
+        ));
+        const localUnmigratedClaims = currentClaims.filter(claim =>
+          !claim.id && !remoteClaimKeys.has(
+            `${String(claim.residentId || '').toLowerCase()}|${String(claim.program || '').toLowerCase()}`
+          )
+        );
+        const mergedClaims = [...remoteClaims, ...localUnmigratedClaims];
+        if (JSON.stringify(mergedClaims) !== JSON.stringify(currentClaims)) changed = true;
+        appState.data.distributionClaims = mergedClaims;
+      }
+
       const announcementSync = await syncSharedAnnouncements();
       if (announcementSync.changed) changed = true;
       if (changed) await saveData();
@@ -3083,7 +3099,19 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     if (!ledger || appState.role !== 'admin') return;
     const claims = appState.data.distributionClaims || [];
     if (count) count.textContent = `${claims.length} claim${claims.length === 1 ? '' : 's'}`;
-    ledger.innerHTML = claims.length ? claims.slice(0, 12).map(claim => `<div class="relief-ledger-item"><strong>${escapeHTML(claim.residentName)}</strong><span>${escapeHTML(claim.program)} · ${escapeHTML(claim.time)}</span></div>`).join('') : '<p class="text-muted">No claims recorded yet.</p>';
+    ledger.innerHTML = claims.length
+      ? claims.slice(0, 20).map(claim => `
+        <div class="relief-ledger-item">
+          <div class="relief-ledger-item-main">
+            <strong>${escapeHTML(claim.residentName)}</strong>
+            <span>${escapeHTML(claim.residentId || '')}${claim.purok ? ` · ${escapeHTML(claim.purok)}` : ''}</span>
+            <span>${escapeHTML(claim.program)} · ${escapeHTML(claim.time)}</span>
+          </div>
+          <span class="badge badge-success relief-claimed-badge"><i data-lucide="check-circle-2"></i> Already Claimed</span>
+        </div>
+      `).join('')
+      : '<p class="text-muted">No claims recorded yet.</p>';
+    if (window.lucide) lucide.createIcons();
   }
 
   function getOrdinal(n) {
@@ -4608,36 +4636,86 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
   }
 
   function setupFormSubmissions() {
-    document.getElementById('reliefClaimForm')?.addEventListener('submit', event => {
-      event.preventDefault();
-      const input = document.getElementById('reliefQrInput').value.trim();
-      const program = document.getElementById('reliefProgramInput').value.trim();
-      const result = document.getElementById('reliefClaimResult');
-      let residentId = input;
+    function extractResidentIdFromQr(rawValue) {
+      const cleaned = String(rawValue || '').trim();
+      if (!cleaned) return '';
       try {
-        const payload = JSON.parse(input);
-        residentId = payload.residentId || input;
+        const payload = JSON.parse(cleaned);
+        if (payload && typeof payload === 'object') {
+          const parsedId = payload.residentId || payload.id || payload.resident_id;
+          if (parsedId) return String(parsedId).trim();
+        }
       } catch {}
-      const resident = (appState.data.residents || []).find(item => item.id === residentId);
+      const idMatch = cleaned.match(/RES-\d{4}-\d+/i);
+      if (idMatch) return idMatch[0].toUpperCase();
+      return cleaned;
+    }
+
+    async function processReliefClaim(rawQrValue, sourceLabel = 'Manual') {
+      const qrInputEl = document.getElementById('reliefQrInput');
+      const programInputEl = document.getElementById('reliefProgramInput');
+      const result = document.getElementById('reliefClaimResult');
+      if (!result) return false;
+
+      const input = String(rawQrValue ?? qrInputEl?.value ?? '').trim();
+      const program = String(programInputEl?.value || 'Emergency Food Pack').trim() || 'Emergency Food Pack';
+      const residentId = extractResidentIdFromQr(input);
+      const resident = (appState.data.residents || []).find(
+        item => String(item.id || '').trim().toLowerCase() === residentId.toLowerCase()
+      );
+
       if (!resident) {
         result.className = 'relief-claim-result error';
-        result.textContent = 'Resident QR could not be verified.';
-        return;
+        result.textContent = `Resident QR ID "${residentId || input}" could not be verified in the Barangay Mercedes registry.`;
+        return false;
       }
+
       if (!appState.data.distributionClaims) appState.data.distributionClaims = [];
-      const duplicate = appState.data.distributionClaims.find(claim => claim.residentId === resident.id && claim.program.toLowerCase() === program.toLowerCase());
+      const duplicate = appState.data.distributionClaims.find(
+        claim => String(claim.residentId || '').toLowerCase() === String(resident.id || '').toLowerCase()
+          && String(claim.program || '').toLowerCase() === program.toLowerCase()
+      );
       if (duplicate) {
         result.className = 'relief-claim-result error';
-        result.textContent = `Duplicate claim blocked: ${resident.fullName} already received this distribution.`;
-        return;
+        result.textContent = `Already Claimed: ${resident.fullName} (${resident.id}) already claimed "${program}" on ${duplicate.time}.`;
+        return false;
       }
-      appState.data.distributionClaims.unshift({ residentId: resident.id, residentName: resident.fullName, program, time: new Date().toLocaleString() });
-      saveData();
-      result.className = 'relief-claim-result success';
-      result.textContent = `Claim approved for ${resident.fullName}.`;
-      event.currentTarget.reset();
-      document.getElementById('reliefProgramInput').value = program;
+
+      let claim;
+      try {
+        const response = await portalApiRequest('/api/distribution-claims', {
+          method: 'POST',
+          body: JSON.stringify({ residentId: resident.id, program, method: sourceLabel })
+        });
+        claim = response.claim;
+        if (!claim?.id) throw new Error('The saved claim response was incomplete. Refresh the ledger before continuing.');
+      } catch (error) {
+        result.className = 'relief-claim-result error';
+        result.textContent = error.message || 'The distribution claim could not be saved to the shared database.';
+        return false;
+      }
+
+      appState.data.distributionClaims = [
+        claim,
+        ...(appState.data.distributionClaims || []).filter(existing =>
+          existing.id !== claim.id
+          && !(String(existing.residentId || '').toLowerCase() === String(claim.residentId || '').toLowerCase()
+            && String(existing.program || '').toLowerCase() === String(claim.program || '').toLowerCase())
+        )
+      ];
+      addAuditLog(`Relief distribution recorded (${sourceLabel}): ${resident.fullName} (${resident.id}) — ${program} [Already Claimed]`);
+      if (qrInputEl) qrInputEl.value = '';
+      if (programInputEl) programInputEl.value = program;
       renderReliefDistribution();
+
+      result.className = 'relief-claim-result success';
+      result.textContent = `Recorded as Already Claimed: ${resident.fullName} (${resident.id}) for "${program}".`;
+      return true;
+    }
+
+    document.getElementById('reliefClaimForm')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      await processReliefClaim(document.getElementById('reliefQrInput')?.value, 'Manual Entry');
     });
 
     document.getElementById('reliefQrScanBtn')?.addEventListener('click', () => {
@@ -4653,55 +4731,108 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
 
       stopReliefQrCamera();
       panel.classList.remove('hidden');
-      status.textContent = 'Requesting camera access...';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      status.textContent = 'Opening camera... Please allow camera permission if prompted.';
+
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        status.textContent = 'Camera access requires HTTPS and a supported browser. Choose a QR image or enter the code manually.';
+        status.textContent = 'Camera access requires HTTPS or localhost and a supported browser. Choose a QR image or enter the Resident ID manually.';
         result.className = 'relief-claim-result error';
         result.textContent = status.textContent;
         return;
       }
 
       const requestId = ++reliefQrCameraRequestId;
+      let activeStream = null;
+      let handled = false;
+
+      const handleDecodedQr = async decodedText => {
+        if (handled || requestId !== reliefQrCameraRequestId) return;
+        const payload = String(decodedText || '').trim();
+        if (!payload) return;
+        handled = true;
+
+        const qrInput = document.getElementById('reliefQrInput');
+        if (qrInput) qrInput.value = payload;
+        status.textContent = 'Resident QR ID detected! Recording claim...';
+        stopReliefQrCamera();
+        await processReliefClaim(payload, 'QR Camera Scan');
+      };
+
       try {
-        const { BrowserQRCodeReader } = await import('@zxing/browser');
-        if (requestId !== reliefQrCameraRequestId) return;
-
-        const reader = new BrowserQRCodeReader();
-        const controls = await reader.decodeFromVideoDevice(
-          undefined,
-          video,
-          code => {
-            if (!code || requestId !== reliefQrCameraRequestId) return;
-            const payload = code.getText().trim();
-            if (!payload) return;
-
-            const qrInput = document.getElementById('reliefQrInput');
-            const claimForm = document.getElementById('reliefClaimForm');
-            if (!qrInput || !claimForm) return;
-            qrInput.value = payload;
-            status.textContent = 'Digital QR ID detected. Verifying resident and recording the claim...';
-            result.className = 'relief-claim-result success';
-            result.textContent = 'Digital QR ID detected. Validating the selected relief or subsidy claim...';
-            stopReliefQrCamera();
-            claimForm.requestSubmit();
-          }
-        );
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+        } catch {
+          activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
 
         if (requestId !== reliefQrCameraRequestId) {
-          controls.stop();
+          activeStream.getTracks().forEach(track => track.stop());
+          return;
+        }
+
+        video.srcObject = activeStream;
+        video.setAttribute('playsinline', 'true');
+        await video.play();
+        status.textContent = "Camera active — point at the resident's Digital QR ID to automatically record their claim.";
+
+        const { BrowserQRCodeReader } = await import('@zxing/browser');
+        if (requestId !== reliefQrCameraRequestId) {
+          activeStream.getTracks().forEach(track => track.stop());
+          return;
+        }
+
+        const reader = new BrowserQRCodeReader();
+        const controls = await reader.decodeFromStream(activeStream, video, code => {
+          if (!code || handled || requestId !== reliefQrCameraRequestId) return;
+          void handleDecodedQr(code.getText());
+        });
+
+        // Also run native BarcodeDetector in parallel when available for faster mobile/desktop detection
+        let nativeLoopActive = true;
+        if ('BarcodeDetector' in window) {
+          try {
+            const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+            const scanNativeFrame = async () => {
+              if (!nativeLoopActive || handled || requestId !== reliefQrCameraRequestId) return;
+              if (video.readyState >= 2) {
+                try {
+                  const barcodes = await detector.detect(video);
+                  if (barcodes.length > 0 && barcodes[0].rawValue) {
+                    handleDecodedQr(barcodes[0].rawValue);
+                    return;
+                  }
+                } catch {}
+              }
+              requestAnimationFrame(scanNativeFrame);
+            };
+            requestAnimationFrame(scanNativeFrame);
+          } catch {}
+        }
+
+        const stopAll = () => {
+          nativeLoopActive = false;
+          try { controls?.stop(); } catch {}
+          activeStream?.getTracks().forEach(track => track.stop());
+        };
+
+        if (requestId !== reliefQrCameraRequestId) {
+          stopAll();
         } else {
-          reliefQrScannerControls = controls;
-          status.textContent = "Center the resident's Digital QR ID in the camera and hold steady.";
+          reliefQrScannerControls = { stop: stopAll };
         }
       } catch (error) {
+        if (activeStream) activeStream.getTracks().forEach(track => track.stop());
         if (requestId !== reliefQrCameraRequestId) return;
         stopReliefQrCamera();
         panel.classList.remove('hidden');
         status.textContent = error.name === 'NotAllowedError' || error.name === 'SecurityError'
           ? 'Camera permission was denied. Allow camera access in your browser settings and try again.'
-          : error.name === 'NotFoundError'
+          : error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError'
             ? 'No camera was found on this device.'
-            : 'Could not start the camera. Choose a QR image or enter the code manually.';
+            : 'Could not start the camera. Choose a QR image or enter the Resident ID manually.';
         result.className = 'relief-claim-result error';
         result.textContent = status.textContent;
         console.error('Relief QR camera scan failed:', error);
@@ -4729,9 +4860,9 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
         const { BrowserQRCodeReader } = await import('@zxing/browser');
         const reader = new BrowserQRCodeReader();
         const code = await reader.decodeFromImageUrl(imageUrl);
-        document.getElementById('reliefQrInput').value = code.getText().trim();
-        result.className = 'relief-claim-result success';
-        result.textContent = 'QR code detected. Confirm the distribution and select Validate Claim.';
+        const payload = code.getText().trim();
+        document.getElementById('reliefQrInput').value = payload;
+        await processReliefClaim(payload, 'QR Image Scan');
       } catch (error) {
         console.error('Relief QR image scan failed:', error);
         result.className = 'relief-claim-result error';

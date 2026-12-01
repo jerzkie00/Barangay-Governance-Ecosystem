@@ -5,9 +5,28 @@ import {
   analyzeResidentIdOcrPages,
   hasResidentAddressOcrEvidence,
   needsEnhancedResidentIdOcrRetry,
+  normalizeDistributionClaimInput,
   resolveResidentDatabaseUrl,
   sharpenResidentIdImageForOcr
 } from './residents-api.js';
+
+test('normalizes valid relief claim input', () => {
+  assert.deepEqual(normalizeDistributionClaimInput({
+    residentId: ' RES:2026- 001 ',
+    program: ' Emergency Food Pack ',
+    method: 'QR Camera Scan'
+  }), {
+    residentId: 'RES:2026- 001',
+    program: 'Emergency Food Pack',
+    method: 'QR Camera Scan'
+  });
+});
+
+test('rejects invalid relief claim input and unsupported methods', () => {
+  assert.equal(normalizeDistributionClaimInput({ residentId: '', program: 'Food', method: 'Manual Entry' }), null);
+  assert.equal(normalizeDistributionClaimInput({ residentId: 'RES-1', program: 'Food', method: 'Unknown' }), null);
+  assert.equal(normalizeDistributionClaimInput({ residentId: 'RES-1', program: 'x'.repeat(121), method: 'Manual Entry' }), null);
+});
 
 test('prefers the resident-specific database URL', () => {
   assert.equal(

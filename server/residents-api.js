@@ -505,6 +505,22 @@ async function getDatabase() {
         )
       `;
       await sql`CREATE INDEX IF NOT EXISTS bms_announcements_updated_idx ON bms_announcements (updated_at DESC)`;
+      await sql`
+        CREATE TABLE IF NOT EXISTS bms_distribution_claims (
+          id TEXT PRIMARY KEY,
+          resident_id TEXT NOT NULL,
+          resident_name TEXT NOT NULL,
+          purok TEXT NOT NULL DEFAULT '',
+          program TEXT NOT NULL,
+          method TEXT NOT NULL,
+          claimed_by TEXT NOT NULL,
+          claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS bms_distribution_claims_resident_program_unique
+        ON bms_distribution_claims (resident_id, LOWER(program))
+      `;
     })().catch(error => {
       schemaPromise = null;
       throw error;
@@ -686,7 +702,41 @@ function normalizeAnnouncement(source) {
   ) {
     return null;
   }
+
   return announcement;
+}
+
+const distributionClaimMethods = new Set(['Manual Entry', 'QR Camera Scan', 'QR Image Scan']);
+
+export function normalizeDistributionClaimInput(source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return null;
+  const residentId = typeof source.residentId === 'string' ? source.residentId.trim() : '';
+  const program = typeof source.program === 'string' ? source.program.trim() : '';
+  const method = typeof source.method === 'string' ? source.method.trim() : '';
+  if (!residentId || residentId.length > 100 || !program || program.length > 120 || !distributionClaimMethods.has(method)) {
+    return null;
+  }
+  return { residentId, program, method };
+}
+
+function distributionClaimFromRow(row) {
+  const claimedAt = row.claimed_at instanceof Date ? row.claimed_at : new Date(row.claimed_at);
+  return {
+    id: row.id,
+    residentId: row.resident_id,
+    residentName: row.resident_name,
+    purok: row.purok,
+    program: row.program,
+    status: 'Already Claimed',
+    method: row.method,
+    claimedBy: row.claimed_by,
+    claimedAt: claimedAt.toISOString(),
+    time: claimedAt.toLocaleString('en-PH', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Manila'
+    })
+  };
 }
 
 function announcementFromRow(row) {
@@ -1659,11 +1709,19 @@ export async function logout(request, response) {
               FROM bms_youth_registry
               WHERE resident_id = ${session.subjectId}
             `;
-        const [residentRows, recordRows, youthRows, notificationRows] = await Promise.all([
+        const distributionClaimsQuery = isStaff
+          ? sql`
+              SELECT id, resident_id, resident_name, purok, program, method, claimed_by, claimed_at
+              FROM bms_distribution_claims
+              ORDER BY claimed_at DESC
+            `
+          : Promise.resolve([]);
+        const [residentRows, recordRows, youthRows, notificationRows, distributionClaimRows] = await Promise.all([
           residentQuery,
           recordsQuery,
           youthRegistryQuery,
-          notificationsQuery
+          notificationsQuery,
+          distributionClaimsQuery
         ]);
         const residents = residentRows.map(residentFromRow);
         const youthRegistry = Object.fromEntries(youthRows.map(row => [row.resident_id, {
@@ -1679,6 +1737,7 @@ export async function logout(request, response) {
           documents: recordRows.filter(row => row.record_type === 'document').map(recordPayload),
           incidents: recordRows.filter(row => row.record_type === 'incident').map(recordPayload),
           youthRegistry,
+          distributionClaims: distributionClaimRows.map(distributionClaimFromRow),
           notifications: notificationRows.map(row => ({
             id: row.id,
             title: row.title,
@@ -1701,6 +1760,75 @@ export async function logout(request, response) {
         }
         console.error('Shared portal data could not be loaded.');
         return sendJson(response, 500, { error: 'Could not load shared portal records. Please try again later.' });
+      }
+    }
+
+    export async function handleDistributionClaim(request, response) {
+      if (request.method !== 'POST') {
+        response.setHeader('Allow', 'POST');
+        return sendJson(response, 405, { error: 'Method not allowed.' });
+      }
+
+      let body;
+      try {
+        body = await readJsonBody(request);
+      } catch (error) {
+        return sendJson(response, 400, { error: error.message });
+      }
+
+      const input = normalizeDistributionClaimInput(body);
+      if (!input) {
+        return sendJson(response, 400, { error: 'Provide a resident ID, a program name, and a valid claim method.' });
+      }
+
+      try {
+        const sql = await getDatabase();
+        const session = await getSession(sql, request);
+        if (!session) return sendJson(response, 401, { error: 'Please sign in again to continue.' });
+        if (session.role !== 'admin') return sendJson(response, 403, { error: 'Only staff can record relief distribution claims.' });
+
+        const [resident] = await sql`
+          SELECT id, full_name, purok
+          FROM bms_residents
+          WHERE id = ${input.residentId}
+          LIMIT 1
+        `;
+        if (!resident) return sendJson(response, 404, { error: 'The resident ID could not be verified in the database.' });
+
+        const claimId = `CLM-${new Date().getUTCFullYear()}-${randomBytes(8).toString('hex').toUpperCase()}`;
+        const [row] = await sql`
+          INSERT INTO bms_distribution_claims (
+            id, resident_id, resident_name, purok, program, method, claimed_by
+          )
+          VALUES (
+            ${claimId}, ${resident.id}, ${resident.full_name}, ${resident.purok || ''},
+            ${input.program}, ${input.method}, ${session.subjectId}
+          )
+          ON CONFLICT DO NOTHING
+          RETURNING id, resident_id, resident_name, purok, program, method, claimed_by, claimed_at
+        `;
+        if (!row) {
+          const [existingClaim] = await sql`
+            SELECT id, resident_id, resident_name, purok, program, method, claimed_by, claimed_at
+            FROM bms_distribution_claims
+            WHERE resident_id = ${resident.id}
+              AND LOWER(program) = LOWER(${input.program})
+            LIMIT 1
+          `;
+          if (!existingClaim) throw new Error('The duplicate claim could not be retrieved.');
+          return sendJson(response, 409, {
+            error: `Already Claimed: ${resident.full_name} already claimed "${input.program}" on ${distributionClaimFromRow(existingClaim).time}.`,
+            claim: distributionClaimFromRow(existingClaim)
+          });
+        }
+
+        return sendJson(response, 201, { claim: distributionClaimFromRow(row) });
+      } catch (error) {
+        if (error instanceof DatabaseConfigurationError) {
+          return sendJson(response, 503, { error: 'Resident database is not configured. Please contact the system administrator.' });
+        }
+        console.error('Relief distribution claim could not be saved.');
+        return sendJson(response, 500, { error: 'Could not save this distribution claim. Please verify the ledger and try again.' });
       }
     }
 
