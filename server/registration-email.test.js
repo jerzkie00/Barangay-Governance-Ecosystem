@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import sendRegistrationConfirmation, {
+import {
+  sendResidentAccountApprovedEmail,
+  sendResidentRegistrationReceivedEmail,
   sendRequestApprovalEmail,
   sendResidentRegistrationVerificationCode
 } from './registration-email.js';
@@ -42,25 +44,22 @@ test('sends approval email through EmailJS with escaped template content', async
   });
   assert.deepEqual(approvalResult, { sent: true });
 
-  const registrationResponse = {
-    setHeader() {},
-    end(body) {
-      this.body = body;
-    }
-  };
-  await sendRegistrationConfirmation({
-    method: 'POST',
-    body: {
-      email: 'new-resident@example.com',
-      fullName: 'New Resident',
-      residentId: 'BMS-456',
-      username: 'newresident'
-    }
-  }, registrationResponse);
+  const registrationResult = await sendResidentRegistrationReceivedEmail({
+    email: 'new-resident@example.com',
+    fullName: '<img src=x onerror=alert(1)>',
+    residentId: 'BMS-456',
+    username: 'newresident'
+  });
+  assert.deepEqual(registrationResult, { sent: true });
 
-  assert.equal(registrationResponse.statusCode, 200);
-  assert.deepEqual(JSON.parse(registrationResponse.body), { sent: true });
-  assert.equal(requests.length, 2);
+  const accountApprovalResult = await sendResidentAccountApprovedEmail({
+    email: 'new-resident@example.com',
+    fullName: '<img src=x onerror=alert(1)>',
+    residentId: 'BMS-456'
+  });
+  assert.deepEqual(accountApprovalResult, { sent: true });
+
+  assert.equal(requests.length, 3);
   assert.equal(requests[0].url, 'https://api.emailjs.com/api/v1.0/email/send');
   const approvalRequest = requests[0].body;
   const messageHtml = approvalRequest.template_params.message_html;
@@ -76,14 +75,26 @@ test('sends approval email through EmailJS with escaped template content', async
       message_html: messageHtml
     }
   });
-  assert.equal(requests[1].body.template_params.to_email, 'new-resident@example.com');
+  const registrationRequest = requests[1].body;
+  assert.equal(registrationRequest.template_params.to_email, 'new-resident@example.com');
   assert.equal(
-    requests[1].body.template_params.subject,
+    registrationRequest.template_params.subject,
     'Barangay Mercedes registration received'
   );
-  assert.match(requests[1].body.template_params.message_html, /BMS-456/);
-  assert.match(requests[1].body.template_params.message_html, /awaiting staff identity review/);
-  assert.match(requests[1].body.template_params.message_html, /after staff approves/);
+  assert.match(registrationRequest.template_params.message_html, /BMS-456/);
+  assert.match(registrationRequest.template_params.message_html, /awaiting staff identity review/);
+  assert.match(registrationRequest.template_params.message_html, /after staff approves/);
+  assert.match(registrationRequest.template_params.message_html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+
+  const accountApprovalRequest = requests[2].body;
+  assert.equal(accountApprovalRequest.template_params.to_email, 'new-resident@example.com');
+  assert.equal(
+    accountApprovalRequest.template_params.subject,
+    'Your Barangay Mercedes resident account has been approved'
+  );
+  assert.match(accountApprovalRequest.template_params.message_html, /APPROVED NA ANG IYONG RESIDENT ACCOUNT/);
+  assert.match(accountApprovalRequest.template_params.message_html, /BMS-456/);
+  assert.match(accountApprovalRequest.template_params.message_html, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
 
 test('reports non-authentication 403 responses without logging resident data or keys', async t => {
@@ -124,4 +135,37 @@ test('reports non-authentication 403 responses without logging resident data or 
   const loggedDetails = JSON.stringify(logs);
   assert.match(loggedDetails, /Domain blocked/);
   assert.doesNotMatch(loggedDetails, /resident@example\.com|123456|test-emailjs/);
+});
+
+test('reports expired Gmail authorization with an actionable message', async t => {
+  const previousSettings = Object.fromEntries(
+    emailJsSettings.map(setting => [setting, process.env[setting]])
+  );
+  const previousFetch = globalThis.fetch;
+  for (const setting of emailJsSettings) {
+    process.env[setting] = `test-${setting.toLowerCase()}`;
+  }
+  globalThis.fetch = async () => ({
+    ok: false,
+    status: 412,
+    text: async () => 'Gmail_API: Invalid grant. Please reconnect your Gmail account'
+  });
+  t.after(() => {
+    for (const setting of emailJsSettings) {
+      if (previousSettings[setting] === undefined) delete process.env[setting];
+      else process.env[setting] = previousSettings[setting];
+    }
+    globalThis.fetch = previousFetch;
+  });
+
+  const result = await sendResidentRegistrationVerificationCode({
+    email: 'resident@example.com',
+    code: '123456'
+  });
+
+  assert.deepEqual(result, {
+    sent: false,
+    statusCode: 502,
+    error: 'EmailJS Gmail connection expired. Reconnect the Gmail account in your EmailJS service settings, then try again.'
+  });
 });

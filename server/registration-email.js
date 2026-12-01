@@ -1,43 +1,9 @@
 import './load-env.js';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const recentConfirmationRequests = new Map();
-const emailRateLimitWindow = 60 * 60 * 1000;
-const maxEmailRequestsPerHour = 3;
-const maxRequestBodySize = 16 * 1024;
 const emailJsEndpoint = 'https://api.emailjs.com/api/v1.0/email/send';
 let emailJsDeliveryQueue = Promise.resolve();
 let lastEmailJsRequestAt = 0;
-
-function sendJson(response, statusCode, payload) {
-  response.statusCode = statusCode;
-  response.setHeader('Content-Type', 'application/json; charset=utf-8');
-  response.end(JSON.stringify(payload));
-}
-
-async function readJsonBody(request) {
-  if (request.body && typeof request.body === 'object') return request.body;
-
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > maxRequestBodySize) {
-      const error = new Error('Request body is too large.');
-      error.statusCode = 413;
-      throw error;
-    }
-    chunks.push(chunk);
-  }
-
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    const error = new Error('Request must contain valid JSON.');
-    error.statusCode = 400;
-    throw error;
-  }
-}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -47,49 +13,6 @@ function escapeHtml(value) {
     '"': '&quot;',
     "'": '&#39;'
   })[character]);
-}
-
-function isRateLimited(requestMap, email, now) {
-  for (const [key, requests] of requestMap) {
-    const activeRequests = requests.filter(requestTime => now - requestTime < emailRateLimitWindow);
-    if (activeRequests.length) {
-      requestMap.set(key, activeRequests);
-    } else {
-      requestMap.delete(key);
-    }
-  }
-
-  const key = email.toLowerCase();
-  const requests = requestMap.get(key) || [];
-  const recentRequests = requests.filter(requestTime => now - requestTime < emailRateLimitWindow);
-  if (recentRequests.length >= maxEmailRequestsPerHour) return true;
-
-  recentRequests.push(now);
-  requestMap.set(key, recentRequests);
-  return false;
-}
-
-async function readRegistrationEmailBody(request, response) {
-  let body;
-  try {
-    body = await readJsonBody(request);
-  } catch (error) {
-    sendJson(response, error.statusCode || 400, { error: error.message });
-    return null;
-  }
-
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    sendJson(response, 400, { error: 'Please provide a valid email address.' });
-    return null;
-  }
-
-  const email = typeof body.email === 'string' ? body.email.trim() : '';
-  if (email.length > 254 || !emailPattern.test(email)) {
-    sendJson(response, 400, { error: 'Please enter a valid email address.' });
-    return null;
-  }
-
-  return { body, email };
 }
 
 export function emailServiceConfigurationError() {
@@ -172,6 +95,13 @@ async function sendEmailJsRequest(message) {
           error: 'EmailJS rejected the request. Please try again later or contact the barangay office.'
         };
       }
+      if (response.status === 412 && /invalid grant|reconnect.*gmail|gmail_api/i.test(diagnostic)) {
+        return {
+          sent: false,
+          statusCode: 502,
+          error: 'EmailJS Gmail connection expired. Reconnect the Gmail account in your EmailJS service settings, then try again.'
+        };
+      }
       if (response.status === 429) {
         return {
           sent: false,
@@ -234,6 +164,72 @@ export async function sendResidentRegistrationVerificationCode({ email, code }) 
   });
 }
 
+export async function sendResidentRegistrationReceivedEmail({ email, fullName, residentId, username }) {
+  const configurationError = emailServiceConfigurationError();
+  if (configurationError) {
+    return { sent: false, statusCode: 503, error: configurationError };
+  }
+  if (
+    typeof email !== 'string' ||
+    email.length > 254 ||
+    !emailPattern.test(email) ||
+    typeof fullName !== 'string' ||
+    !fullName.trim() ||
+    typeof residentId !== 'string' ||
+    !residentId.trim() ||
+    typeof username !== 'string' ||
+    !username.trim()
+  ) {
+    return { sent: false, statusCode: 422, error: 'A valid resident account is required to send the registration email.' };
+  }
+
+  const safeName = escapeHtml(fullName);
+  const safeResidentId = escapeHtml(residentId);
+  const safeUsername = escapeHtml(username);
+  return deliverEmail({
+    to: [email],
+    subject: 'Barangay Mercedes registration received',
+    html: `
+      <p>Hello ${safeName},</p>
+      <p>Your Barangay Mercedes Resident Portal registration was received and is awaiting staff identity review.</p>
+      <p><strong>Resident ID:</strong> ${safeResidentId}<br>
+      <strong>Username:</strong> ${safeUsername}</p>
+      <p>You can sign in after staff approves your registration. For your security, this email does not include your password.</p>
+    `
+  });
+}
+
+export async function sendResidentAccountApprovedEmail({ email, fullName, residentId }) {
+  const configurationError = emailServiceConfigurationError();
+  if (configurationError) {
+    return { sent: false, statusCode: 503, error: configurationError };
+  }
+  if (
+    typeof email !== 'string' ||
+    email.length > 254 ||
+    !emailPattern.test(email) ||
+    typeof fullName !== 'string' ||
+    !fullName.trim() ||
+    typeof residentId !== 'string' ||
+    !residentId.trim()
+  ) {
+    return { sent: false, statusCode: 422, error: 'A valid resident account is required to send the approval email.' };
+  }
+
+  return deliverEmail({
+    to: [email],
+    subject: 'Your Barangay Mercedes resident account has been approved',
+    html: `
+      <p>Magandang araw, <strong>${escapeHtml(fullName)}</strong>,</p>
+      <h2>APPROVED NA ANG IYONG RESIDENT ACCOUNT</h2>
+      <p>Naaprubahan na ang iyong registration sa Barangay Mercedes Resident Portal.</p>
+      <p><strong>Resident ID:</strong> ${escapeHtml(residentId)}</p>
+      <p>Maaari ka nang mag-sign in gamit ang iyong username at password upang magamit ang Resident Portal.</p>
+      <p>Salamat,<br>Barangay Mercedes</p>
+    `
+  });
+}
+
 export async function sendRequestApprovalEmail({ email, fullName, docType, controlNo }) {
   const configurationError = emailServiceConfigurationError();
   if (configurationError) {
@@ -255,60 +251,4 @@ export async function sendRequestApprovalEmail({ email, fullName, docType, contr
       <p>Salamat,<br>Barangay Mercedes</p>
     `
   });
-}
-
-export default async function sendRegistrationConfirmation(request, response) {
-  if (request.method !== 'POST') {
-    response.setHeader('Allow', 'POST');
-    return sendJson(response, 405, { error: 'Method not allowed.' });
-  }
-
-  const emailRequest = await readRegistrationEmailBody(request, response);
-  if (!emailRequest) return;
-  const { body, email } = emailRequest;
-  const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
-  const residentId = typeof body.residentId === 'string' ? body.residentId.trim() : '';
-  const username = typeof body.username === 'string' ? body.username.trim() : '';
-  if (
-    !fullName ||
-    fullName.length > 200 ||
-    !residentId ||
-    residentId.length > 80 ||
-    !username ||
-    username.length > 80
-  ) {
-    return sendJson(response, 400, { error: 'Please provide valid registration details and email address.' });
-  }
-
-  const now = Date.now();
-  const configurationError = emailServiceConfigurationError();
-  if (configurationError) {
-    return sendJson(response, 503, { error: configurationError });
-  }
-
-  if (isRateLimited(recentConfirmationRequests, email, now)) {
-    return sendJson(response, 429, { error: 'Too many confirmation emails were requested for this address. Try again later.' });
-  }
-
-  const safeName = escapeHtml(fullName);
-  const safeResidentId = escapeHtml(residentId);
-  const safeUsername = escapeHtml(username);
-  const emailHtml = `
-    <p>Hello ${safeName},</p>
-    <p>Your Barangay Mercedes Resident Portal registration was received and is awaiting staff identity review.</p>
-    <p><strong>Resident ID:</strong> ${safeResidentId}<br>
-    <strong>Username:</strong> ${safeUsername}</p>
-    <p>You can sign in after staff approves your registration. For your security, this email does not include your password.</p>
-  `;
-
-  const delivery = await deliverEmail({
-    to: [email],
-    subject: 'Barangay Mercedes registration received',
-    html: emailHtml
-  });
-  if (!delivery.sent) {
-    return sendJson(response, delivery.statusCode, { error: delivery.error });
-  }
-
-  return sendJson(response, 200, { sent: true });
 }

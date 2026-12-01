@@ -3,7 +3,6 @@ import { access, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sendRegistrationConfirmation from './api/send-registration-confirmation.js';
 import sendApprovedRequestEmail from './api/send-request-approval-email.js';
 import handleResidents from './api/residents.js';
 import residentLogin from './api/resident-login.js';
@@ -32,7 +31,6 @@ const contentTypes = {
   '.webp': 'image/webp'
 };
 const apiEndpoints = new Map([
-  ['/api/send-registration-confirmation', sendRegistrationConfirmation],
   ['/api/send-request-approval-email', sendApprovedRequestEmail],
   ['/api/residents', handleResidents],
   ['/api/resident-login', residentLogin],

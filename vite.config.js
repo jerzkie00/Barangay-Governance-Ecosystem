@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import sendRegistrationConfirmation from './api/send-registration-confirmation.js'
 import sendApprovedRequestEmail from './api/send-request-approval-email.js'
 import handleResidents from './api/residents.js'
 import residentLogin from './api/resident-login.js'
@@ -15,7 +14,6 @@ import youthRegistry from './api/youth-registry.js'
 
 function registrationEmailApi() {
   const endpoints = new Map([
-    ['/api/send-registration-confirmation', sendRegistrationConfirmation],
     ['/api/send-request-approval-email', sendApprovedRequestEmail],
     ['/api/residents', handleResidents],
     ['/api/resident-login', residentLogin],

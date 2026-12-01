@@ -117,7 +117,8 @@ static preview; it does not replace a production server deployment.
 The project is configured for Vercel's free `vercel.app` domain. Sign in to
 Vercel, import this project (or run `npx vercel` from this folder), and deploy.
 Vercel assigns the project's `*.vercel.app` address after the first deployment.
-The registration confirmation API is deployed as a Vercel Function.
+Registration notifications are recorded with resident accounts and can be
+retried by staff if email delivery fails.
 
 Before resident registration works in production, install the Neon integration
 from the Vercel Marketplace, create/connect a database, and connect it to this
@@ -128,15 +129,17 @@ without changing Preview, add `BMS_RESIDENT_DATABASE_URL` to the Production
 environment and redeploy. Registration and sign-in return an explicit error
 until a valid connection is available.
 
-To send registration verification, registration confirmation, and
-request-approval emails in production, add `EMAILJS_SERVICE_ID`,
+To send registration verification, registration received, resident account
+approval, and request-approval emails in production, add `EMAILJS_SERVICE_ID`,
 `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, and `EMAILJS_PRIVATE_KEY` under
 the Vercel project's **Settings → Environment Variables**, then redeploy. Make
 sure the sender configured in the EmailJS template/service is verified with
 your email provider. Never upload `.env`; it contains private credentials and
 is excluded from source control. For rejected requests, check the Vercel
 function logs for EmailJS's sanitized response; a 403 can indicate a provider
-restriction as well as invalid credentials.
+restriction as well as invalid credentials. If logs report `Gmail_API: Invalid
+grant`, reconnect or reauthorize the Gmail account used by the EmailJS service,
+then retry the email.
 
 #   B a r a n g a y - G o v e r n a n c e - E c o s y s t e m  
  #   B a r a n g a y - G o v e r n a n c e - E c o s y s t e m  

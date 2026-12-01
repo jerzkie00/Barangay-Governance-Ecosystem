@@ -8,6 +8,8 @@ import jpeg from 'jpeg-js';
 import {
   emailServiceConfigurationError,
   sendRequestApprovalEmail,
+  sendResidentAccountApprovedEmail,
+  sendResidentRegistrationReceivedEmail,
   sendResidentRegistrationVerificationCode
 } from './registration-email.js';
 
@@ -462,6 +464,20 @@ async function getDatabase() {
         )
       `;
       await sql`
+        CREATE TABLE IF NOT EXISTS bms_resident_email_notifications (
+          resident_id TEXT NOT NULL REFERENCES bms_residents(id) ON DELETE CASCADE,
+          notification_type TEXT NOT NULL CHECK (
+            notification_type IN ('registration-received', 'account-approved')
+          ),
+          recipient_email TEXT NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('sending', 'sent', 'failed')),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          sent_at TIMESTAMPTZ,
+          PRIMARY KEY (resident_id, notification_type)
+        )
+      `;
+      await sql`
         CREATE TABLE IF NOT EXISTS bms_resident_notifications (
           id TEXT PRIMARY KEY,
           resident_id TEXT NOT NULL REFERENCES bms_residents(id) ON DELETE CASCADE,
@@ -770,6 +786,88 @@ async function passwordMatches(password, salt, storedHash) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
+async function deliverResidentEmailNotification(sql, resident, notificationType) {
+  if (!['registration-received', 'account-approved'].includes(notificationType)) {
+    throw new Error('Unsupported resident email notification type.');
+  }
+
+  const residentId = String(resident.id || '').trim();
+  const recipientEmail = typeof resident.email === 'string' ? resident.email.trim() : '';
+  const [claim] = await sql`
+    INSERT INTO bms_resident_email_notifications (
+      resident_id, notification_type, recipient_email, status
+    )
+    VALUES (${residentId}, ${notificationType}, ${recipientEmail}, 'sending')
+    ON CONFLICT (resident_id, notification_type) DO UPDATE
+    SET recipient_email = EXCLUDED.recipient_email,
+        status = 'sending',
+        updated_at = NOW(),
+        sent_at = NULL
+    WHERE bms_resident_email_notifications.status = 'failed'
+       OR (
+         bms_resident_email_notifications.status = 'sending'
+         AND bms_resident_email_notifications.updated_at < NOW() - INTERVAL '5 minutes'
+       )
+    RETURNING resident_id
+  `;
+
+  if (!claim) {
+    const [existingNotification] = await sql`
+      SELECT status
+      FROM bms_resident_email_notifications
+      WHERE resident_id = ${residentId}
+        AND notification_type = ${notificationType}
+      LIMIT 1
+    `;
+    if (existingNotification?.status === 'sent') {
+      return { sent: true, status: 'sent', alreadySent: true };
+    }
+    if (existingNotification?.status === 'sending') {
+      return { sent: false, status: 'sending', pending: true };
+    }
+    throw new Error('Could not claim the resident email notification.');
+  }
+
+  const delivery = notificationType === 'registration-received'
+    ? await sendResidentRegistrationReceivedEmail({
+        email: recipientEmail,
+        fullName: resident.full_name,
+        residentId,
+        username: resident.username
+      })
+    : await sendResidentAccountApprovedEmail({
+        email: recipientEmail,
+        fullName: resident.full_name,
+        residentId
+      });
+
+  if (!delivery.sent) {
+    await sql`
+      UPDATE bms_resident_email_notifications
+      SET status = 'failed', updated_at = NOW()
+      WHERE resident_id = ${residentId}
+        AND notification_type = ${notificationType}
+    `;
+    return {
+      sent: false,
+      status: 'failed',
+      error: delivery.error || 'The email service did not confirm delivery.'
+    };
+  }
+
+  await sql`
+    UPDATE bms_resident_email_notifications
+    SET status = 'sent', sent_at = NOW(), updated_at = NOW()
+    WHERE resident_id = ${residentId}
+      AND notification_type = ${notificationType}
+  `;
+  return { sent: true, status: 'sent' };
+}
+
+function residentEmailNotificationStatus(notifications, notificationType) {
+  return notifications.find(notification => notification.notification_type === notificationType)?.status || 'not-sent';
+}
+
 export async function registerResident(request, response) {
   if (request.method === 'PATCH') {
     return updateResidentProfile(request, response);
@@ -880,7 +978,28 @@ export async function registerResident(request, response) {
     if (!row) {
       return sendJson(response, 403, { error: 'Your email verification expired or was already used. Request and verify a new code.' });
     }
-    return sendJson(response, 201, { resident: residentFromRow(row) });
+
+    let registrationEmail = { sent: false, status: 'not-sent' };
+    if (!isAdminRegistration) {
+      try {
+        registrationEmail = await deliverResidentEmailNotification(sql, row, 'registration-received');
+      } catch (error) {
+        console.error('Resident registration email notification failed:', {
+          name: error?.name || 'UnknownError',
+          code: error?.code || 'unknown'
+        });
+        registrationEmail = {
+          sent: false,
+          status: 'failed',
+          error: 'The registration was saved, but its email notification could not be recorded. Staff can retry it from the pending account.'
+        };
+      }
+    }
+
+    return sendJson(response, 201, {
+      resident: residentFromRow(row),
+      registrationEmail
+    });
   } catch (error) {
     if (error.code === '23505') {
       const conflictMessages = {
@@ -944,7 +1063,10 @@ async function handleResidentIdentityReview(request, response, requestUrl) {
     return sendJson(response, 400, { error: 'Please provide a valid resident ID.' });
   }
 
-  if (request.method === 'POST' && !['approve', 'reject'].includes(body.action)) {
+  if (
+    request.method === 'POST' &&
+    !['approve', 'reject', 'retry-registration-email', 'retry-approval-email'].includes(body.action)
+  ) {
     return sendJson(response, 400, { error: 'Choose whether to approve or reject this identity review.' });
   }
 
@@ -964,10 +1086,20 @@ async function handleResidentIdentityReview(request, response, requestUrl) {
         LIMIT 1
       `;
       if (!resident) return sendJson(response, 404, { error: 'The resident account was not found.' });
+      const emailNotifications = await sql`
+        SELECT notification_type, status
+        FROM bms_resident_email_notifications
+        WHERE resident_id = ${residentId}
+      `;
+      const emailStatuses = {
+        registrationEmailStatus: residentEmailNotificationStatus(emailNotifications, 'registration-received'),
+        approvalEmailStatus: residentEmailNotificationStatus(emailNotifications, 'account-approved')
+      };
       if (resident.identity_review_status !== 'pending') {
         return sendJson(response, 200, {
           status: resident.identity_review_status,
-          reviewedAt: resident.identity_reviewed_at
+          reviewedAt: resident.identity_reviewed_at,
+          ...emailStatuses
         });
       }
       if (!resident.identity_review_evidence) {
@@ -975,7 +1107,33 @@ async function handleResidentIdentityReview(request, response, requestUrl) {
       }
       return sendJson(response, 200, {
         status: resident.identity_review_status,
-        evidence: resident.identity_review_evidence
+        evidence: resident.identity_review_evidence,
+        ...emailStatuses
+      });
+    }
+
+    if (body.action === 'retry-registration-email' || body.action === 'retry-approval-email') {
+      const notificationType = body.action === 'retry-registration-email'
+        ? 'registration-received'
+        : 'account-approved';
+      const [resident] = await sql`
+        SELECT id, full_name, email, username, identity_review_status
+        FROM bms_residents
+        WHERE id = ${residentId}
+        LIMIT 1
+      `;
+      if (!resident) return sendJson(response, 404, { error: 'The resident account was not found.' });
+      if (notificationType === 'account-approved' && resident.identity_review_status !== 'approved') {
+        return sendJson(response, 409, { error: 'The resident account must be approved before its approval email can be sent.' });
+      }
+      if (notificationType === 'registration-received' && resident.identity_review_status === 'rejected') {
+        return sendJson(response, 409, { error: 'Registration emails cannot be retried for rejected accounts.' });
+      }
+
+      const emailNotification = await deliverResidentEmailNotification(sql, resident, notificationType);
+      return sendJson(response, 200, {
+        status: resident.identity_review_status,
+        emailNotification
       });
     }
 
@@ -989,7 +1147,7 @@ async function handleResidentIdentityReview(request, response, requestUrl) {
       WHERE id = ${residentId}
         AND identity_review_status = 'pending'
         AND identity_review_evidence IS NOT NULL
-      RETURNING identity_review_status, identity_reviewed_at
+      RETURNING id, full_name, email, identity_review_status, identity_reviewed_at
     `;
     if (!resident) {
       const [existingResident] = await sql`
@@ -999,10 +1157,28 @@ async function handleResidentIdentityReview(request, response, requestUrl) {
       return sendJson(response, 409, { error: 'This identity review is already complete or its evidence is unavailable.' });
     }
 
+    let approvalEmail = { sent: false, status: 'not-sent' };
+    if (status === 'approved') {
+      try {
+        approvalEmail = await deliverResidentEmailNotification(sql, resident, 'account-approved');
+      } catch (error) {
+        console.error('Resident account approval email could not be recorded:', {
+          name: error?.name || 'UnknownError',
+          code: error?.code || 'unknown'
+        });
+        approvalEmail = {
+          sent: false,
+          status: 'failed',
+          error: 'The account was approved, but its email notification could not be recorded. Retry it from the resident profile.'
+        };
+      }
+    }
+
     return sendJson(response, 200, {
       status: resident.identity_review_status,
       reviewedAt: resident.identity_reviewed_at,
-      evidenceDeleted: true
+      evidenceDeleted: true,
+      emailNotification: approvalEmail
     });
   } catch (error) {
     if (error instanceof DatabaseConfigurationError) {

@@ -2485,6 +2485,8 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
           <p data-identity-review-status role="status" aria-live="polite">
             Status: ${escapeHTML((resident.identityReviewStatus || 'approved').replace(/^./, letter => letter.toUpperCase()))}
           </p>
+          <p data-identity-email-status role="status" aria-live="polite"></p>
+          <div data-identity-email-actions style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.75rem;"></div>
         </section>
       ` : ''}
 
@@ -2492,23 +2494,137 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
 
     document.getElementById("viewResidentModal").classList.remove("hidden");
     if (window.lucide) lucide.createIcons();
-    if (appState.role !== "admin" || (resident.identityReviewStatus || 'approved') !== 'pending') return;
+    if (appState.role !== "admin") return;
 
     const reviewPanel = document.getElementById("residentIdentityReviewPanel");
     const reviewStatus = reviewPanel?.querySelector('[data-identity-review-status]');
-    if (!reviewPanel || !reviewStatus) return;
+    const emailStatus = reviewPanel?.querySelector('[data-identity-email-status]');
+    const emailActions = reviewPanel?.querySelector('[data-identity-email-actions]');
+    if (!reviewPanel || !reviewStatus || !emailStatus || !emailActions) return;
 
     try {
       const review = await portalApiRequest(
         `/api/residents?resource=identity-review&residentId=${encodeURIComponent(resident.id)}`
       );
+      const previousStatus = resident.identityReviewStatus;
+      resident.identityReviewStatus = review.status;
+      const protectedResident = protectedResidentRecords.find(item => item.id === resident.id);
+      if (protectedResident) protectedResident.identityReviewStatus = review.status;
+      const emailStatusLabel = status => ({
+        sent: 'Sent',
+        sending: 'Sending',
+        failed: 'Failed',
+        'not-sent': 'Not sent'
+      })[status] || 'Not sent';
+      emailStatus.textContent = `Registration email: ${emailStatusLabel(review.registrationEmailStatus)}. Approval email: ${emailStatusLabel(review.approvalEmailStatus)}.`;
+
+      const addRetryButton = (action, label) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-secondary btn-sm';
+        button.dataset.identityReviewAction = action;
+        button.textContent = label;
+        emailActions.append(button);
+      };
+
+      const bindReviewActions = () => {
+        reviewPanel.querySelectorAll('[data-identity-review-action]').forEach(button => {
+          button.addEventListener('click', async () => {
+            if (appState.role !== 'admin') return;
+            const action = button.dataset.identityReviewAction;
+            const isApproval = action === 'approve';
+            const isRejection = action === 'reject';
+            if (isApproval || isRejection) {
+              const confirmed = await confirmAppAction({
+                title: isApproval ? "Approve resident registration?" : "Reject resident registration?",
+                message: isApproval
+                  ? `Approve ${resident.fullName}? This gives the applicant access to the resident portal and deletes the submitted review images.`
+                  : `Reject ${resident.fullName}? The applicant will not be able to sign in, and the submitted review images will be deleted.`,
+                confirmLabel: isApproval ? "Approve registration" : "Reject registration",
+                icon: isApproval ? "user-check" : "user-round-x"
+              });
+              if (!confirmed) return;
+            }
+
+            button.disabled = true;
+            try {
+              const result = await portalApiRequest('/api/residents?resource=identity-review', {
+                method: 'POST',
+                body: JSON.stringify({ residentId: resident.id, action })
+              });
+              if (isApproval || isRejection) {
+                resident.identityReviewStatus = result.status;
+                resident.identityReviewedAt = result.reviewedAt;
+                if (protectedResident) {
+                  protectedResident.identityReviewStatus = result.status;
+                  protectedResident.identityReviewedAt = result.reviewedAt;
+                }
+                await saveData();
+                renderResidentsTable();
+                renderPendingAccounts();
+                updateBadges();
+              }
+
+              await showResidentProfile(resident.id);
+              if (isApproval) {
+                const notification = result.emailNotification || {};
+                showToast(
+                  notification.sent ? 'Registration approved' : 'Registration approved; email not sent',
+                  notification.sent
+                    ? `${resident.fullName}'s approval email was sent.`
+                    : notification.pending
+                      ? 'The approval email is being processed.'
+                      : notification.error || 'Retry the approval email from this profile.',
+                  notification.sent ? 'success' : notification.pending ? 'info' : 'warning'
+                );
+              } else if (isRejection) {
+                showToast(
+                  'Registration rejected',
+                  `${resident.fullName}'s review images were deleted.`,
+                  'success'
+                );
+              } else {
+                const notification = result.emailNotification || {};
+                showToast(
+                  notification.sent ? 'Email sent' : notification.pending ? 'Email processing' : 'Email not sent',
+                  notification.sent
+                    ? 'The notification was delivered.'
+                    : notification.pending
+                      ? 'The notification is already being processed.'
+                      : notification.error || 'Please try again later.',
+                  notification.sent ? 'success' : notification.pending ? 'info' : 'warning'
+                );
+              }
+            } catch (error) {
+              button.disabled = false;
+              showAppAlert(error.message || 'The identity review could not be completed.', 'error');
+            }
+          });
+        });
+      };
+
       if (review.status !== 'pending') {
-        resident.identityReviewStatus = review.status;
         reviewStatus.textContent = `Status: ${review.status.replace(/^./, letter => letter.toUpperCase())}`;
-        renderResidentsTable();
-        renderPendingAccounts();
-        updateBadges();
+        if (previousStatus !== review.status) {
+          renderResidentsTable();
+          renderPendingAccounts();
+          updateBadges();
+        }
+        emailActions.replaceChildren();
+        if (review.status !== 'rejected' && review.registrationEmailStatus !== 'sent') {
+          addRetryButton('retry-registration-email', 'Retry registration email');
+        }
+        if (review.status === 'approved' && review.approvalEmailStatus !== 'sent') {
+          addRetryButton('retry-approval-email', 'Retry approval email');
+        }
+        bindReviewActions();
         return;
+      }
+
+      reviewStatus.textContent = 'Status: Pending';
+      emailActions.replaceChildren();
+      if (review.registrationEmailStatus !== 'sent') {
+        addRetryButton('retry-registration-email', 'Retry registration email');
       }
 
       const photos = Array.isArray(review.evidence?.photos) ? review.evidence.photos : [];
@@ -2535,50 +2651,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
           <button type="button" class="btn btn-danger" data-identity-review-action="reject">Reject registration</button>
         </div>
       `);
-      reviewPanel.querySelectorAll('[data-identity-review-action]').forEach(button => {
-        button.addEventListener('click', async () => {
-          if (appState.role !== "admin") return;
-          const action = button.dataset.identityReviewAction;
-          const isApproval = action === 'approve';
-          const confirmed = await confirmAppAction({
-            title: isApproval ? "Approve resident registration?" : "Reject resident registration?",
-            message: isApproval
-              ? `Approve ${resident.fullName}? This gives the applicant access to the resident portal and deletes the submitted review images.`
-              : `Reject ${resident.fullName}? The applicant will not be able to sign in, and the submitted review images will be deleted.`,
-            confirmLabel: isApproval ? "Approve registration" : "Reject registration",
-            icon: isApproval ? "user-check" : "user-round-x"
-          });
-          if (!confirmed) return;
-
-          button.disabled = true;
-          try {
-            const result = await portalApiRequest('/api/residents?resource=identity-review', {
-              method: 'POST',
-              body: JSON.stringify({ residentId: resident.id, action })
-            });
-            resident.identityReviewStatus = result.status;
-            resident.identityReviewedAt = result.reviewedAt;
-            const protectedResident = protectedResidentRecords.find(item => item.id === resident.id);
-            if (protectedResident) {
-              protectedResident.identityReviewStatus = result.status;
-              protectedResident.identityReviewedAt = result.reviewedAt;
-            }
-            await saveData();
-            renderResidentsTable();
-            renderPendingAccounts();
-            updateBadges();
-            await showResidentProfile(resident.id);
-            showToast(
-              isApproval ? 'Registration approved' : 'Registration rejected',
-              `${resident.fullName}'s review images were deleted.`,
-              'success'
-            );
-          } catch (error) {
-            button.disabled = false;
-            showAppAlert(error.message || 'The identity review could not be completed.', 'error');
-          }
-        });
-      });
+      bindReviewActions();
     } catch (error) {
       reviewStatus.textContent = error.message || 'Could not load identity review evidence.';
       showAppAlert(error.message || 'Could not load identity review evidence.', 'error');
@@ -6501,31 +6574,14 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     updateAssignedResidentIdUI();
 
     addAuditLog(`New resident registered: ${newResident.fullName} (${newResident.purok}) — ID: ${newResident.id}`);
-    void (async () => {
-      try {
-        const emailResponse = await fetch('/api/send-registration-confirmation', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: newResident.email,
-            fullName: newResident.fullName,
-            residentId: newResident.id,
-            username: newResident.username
-          })
-        });
-        const emailResult = await emailResponse.json().catch(() => ({}));
-        if (!emailResponse.ok) {
-          throw new Error(emailResult.error || 'The confirmation email could not be sent.');
-        }
-      } catch (error) {
-        console.error('Registration confirmation email failed:', error);
-        showToast(
-          'Registration completed, but the confirmation email could not be sent.',
-          error.message || 'Please contact the barangay office if you need assistance.',
-          'warning'
-        );
-      }
-    })();
+    const registrationEmail = result.registrationEmail || {};
+    const registrationEmailSent = registrationEmail.sent === true;
+    const registrationEmailPending = registrationEmail.pending === true;
+    const registrationEmailMessage = registrationEmailSent
+      ? `A confirmation email was sent to ${newResident.email}.`
+      : registrationEmailPending
+        ? `The confirmation email is being processed for ${newResident.email}.`
+        : `Your registration is saved, but its confirmation email could not be sent. ${registrationEmail.error || 'Staff can retry it from the pending account.'}`;
 
     const loginIdField = document.getElementById("fullResLoginId");
     if (loginIdField) loginIdField.value = username;
@@ -6538,7 +6594,7 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
         loginAlertTitle.textContent = "Registration Received — Identity Review Pending";
       }
       if (loginAlertMsg) {
-        loginAlertMsg.textContent = `Your registration is awaiting staff review. A confirmation email will be sent to ${newResident.email}. You can sign in after your identity review is approved. Your username is "${username}".`;
+        loginAlertMsg.textContent = `Your registration is awaiting staff review. ${registrationEmailMessage} You can sign in after your identity review is approved. Your username is "${username}".`;
       }
       loginAlert.classList.remove("hidden");
     }
@@ -6546,6 +6602,13 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
     registrationForm.reset();
     resetRegistrationVerificationState(registrationForm);
     switchLandingPage("login");
+    if (!registrationEmailSent) {
+      showToast(
+        registrationEmailPending ? 'Registration saved' : 'Registration saved; email not sent',
+        registrationEmailMessage,
+        registrationEmailPending ? 'info' : 'warning'
+      );
+    }
   }
 
   function handleStaffRegistration(formData) {
