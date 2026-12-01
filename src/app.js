@@ -1180,9 +1180,6 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
 
     bind(document.getElementById('btnFrontRegister'), 'click', () => switchLandingPage('register'));
     bind(document.getElementById('btnFrontLogin'), 'click', () => switchLandingPage('login'));
-    bind(document.getElementById('btnFrontStaff'), 'click', () => openModal('staffConsoleModal'));
-    bind(document.getElementById('btnFooterStaffConsole'), 'click', () => openModal('staffConsoleModal'));
-    bind(document.getElementById('navToStaffConsole'), 'click', () => openModal('staffConsoleModal'));
     bind(document.getElementById('fullResidentRegisterForm'), 'submit', async event => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -5611,18 +5608,6 @@ import { readResidentIdNumber } from './resident-id-ocr.js';
 
     document.getElementById("btnFrontLogin")?.addEventListener("click", () => {
       switchLandingPage("login");
-    });
-
-    document.getElementById("btnFrontStaff")?.addEventListener("click", () => {
-      openModal("staffConsoleModal");
-    });
-
-    document.getElementById("btnFooterStaffConsole")?.addEventListener("click", () => {
-      openModal("staffConsoleModal");
-    });
-
-    document.getElementById("navToStaffConsole")?.addEventListener("click", () => {
-      openModal("staffConsoleModal");
     });
 
     // Back to Front Page Buttons from Registration and Login
